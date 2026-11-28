@@ -39,6 +39,29 @@ le debe a quién. Si faltan datos del mes, lo dice en lugar de mostrar «al día
 **Resultados** muestra una ganancia provisoria solo cuando se conocen los cobros, el
 pago a choferes y los gastos. Un importe desconocido nunca se toma como cero.
 
+## 2.1: el chofer cobra y la Planilla agenda el traslado completo
+
+**El chofer registra el cobro.** En «Mis traslados», cada parada con precio
+muestra «💵 Me pagaron $8.000». El chofer elige cómo le pagaron y queda
+registrado a su nombre: fuera de la caja del local, en su rendición, como
+cualquier cobro de chofer. Se ve en «Hoy» como «Cobrado · Jorge · Transferencia».
+Si el precio no está cargado, se le pide avisar al local. Si ya se cobró, aparece
+«✓ Traslado cobrado». Se registra con la fecha de hoy de Argentina. Repetir el
+mismo pedido no lo duplica.
+
+**La Planilla agenda el traslado completo.** Al marcar «¿Va con traslado? Sí»
+ahora se elige también:
+
+- qué necesita: ida y vuelta, solo buscar o solo llevar;
+- las horas de buscar y de llevar (opcionales);
+- quién maneja y con qué móvil (opcional). Si hay un único móvil, se completa solo.
+
+Así el traslado aparece en «Hoy» y en el celular del chofer listo para salir.
+
+![Cobro desde el celular del chofer](imagenes/bandimoviles-2/chofer-cobro.png)
+
+![Traslado completo desde la Planilla](imagenes/bandimoviles-2/planilla-traslado.png)
+
 ## Backend (`azafe/Bandidos-backend`)
 
 No requiere migraciones.
@@ -50,6 +73,9 @@ No requiere migraciones.
   dirección, día, hora, notas). Conserva la zona y el resto de los datos.
 - `POST /v2/traslados/asignar` `{ids, chofer_id?, vehiculo_id?}`: asignación en
   lote dentro de una transacción.
+- `POST /v2/traslados/:id/cobro-chofer` `{payment_method_id}`: solo para una
+  cuenta de chofer y sobre un tramo propio. La hoja de ruta ahora incluye
+  `precio`, `bonificado`, `cobrado` y `medios_pago`, sin el detalle del cobro.
 - `PATCH /v2/traslados/:id/estado` ahora admite avanzar varios pasos (por ejemplo,
   de pendiente a retirado). Nunca retrocede.
 

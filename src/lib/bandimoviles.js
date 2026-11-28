@@ -135,3 +135,20 @@ export function cuentaEnPalabras(p) {
       : nuevo == null ? `Faltan datos para saber la cuenta de ${p.name}` : `${p.name} está al día`;
   return { total: redondo, texto, incompleto: nuevo == null, sinConfirmar: nuevo != null && nuevo !== 0 };
 }
+
+// Tramos de un traslado nuevo cargado desde la Planilla: qué necesita, horas
+// opcionales y, si ya se sabe, quién maneja y con qué móvil (vale para ambos).
+export function tramosNuevos({ tipo = "ambos", direccion = "", horaBusqueda = "", horaEntrega = "", choferId = null, vehiculoId = null }) {
+  const tipos = tipo === "ambos" ? ["busqueda", "entrega"] : [tipo];
+  return tipos.map((t) => ({
+    tipo: t,
+    chofer_id: choferId || null,
+    vehiculo_id: vehiculoId || null,
+    zona_id: null,
+    direccion: String(direccion).trim(),
+    fecha_programada: "",
+    hora_programada: (t === "busqueda" ? horaBusqueda : horaEntrega) || "",
+    estado: "pendiente",
+    notas: "",
+  }));
+}

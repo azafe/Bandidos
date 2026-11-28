@@ -184,3 +184,6 @@
 .bh-cuentas li.is-entrega { border-left-color: var(--bh-accent); }
 .bh-cuentas li.is-pago { border-left-color: #0ea5e9; }
 .bh-cuentas small { color: var(--bh-muted); }
+.bhc-cobrar { width: 100%; min-height: 50px; background: var(--bh-ok-bg); border-color: #b7e2c8; color: var(--bh-ok); }
+.bhc .bh-cobro-form { border-top: 1px solid var(--bh-line); }
+.bhc-hechas li { display: grid; gap: 6px; }
