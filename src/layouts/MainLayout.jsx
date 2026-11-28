@@ -32,6 +32,7 @@ const PAGE_TITLES = {
   "/admin/users":             "Usuarios",
   "/petshop":                 "PetShop",
   "/petshop/stock":           "Stock y conteo",
+  "/petshop/pedidos":         "Pedidos online",
   "/nueva-sucursal":          "Nueva sucursal",
   "/inversores": "Inversores",
   "/comunicaciones":          "Comunicaciones",

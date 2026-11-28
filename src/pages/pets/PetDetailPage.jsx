@@ -4,6 +4,7 @@
 // historial de GET /v2/pets/:id/turnos.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import TiendaComprasMascota from "../../components/tienda/TiendaComprasMascota";
 import { apiRequest } from "../../services/apiClient";
 import { useAuth } from "../../context/AuthContext";
 import PhotoUpload from "../../components/ui/PhotoUpload";
@@ -399,6 +400,8 @@ export default function PetDetailPage() {
 
       {/* Próximo turno */}
       {nextTurno && <NextTurno turno={nextTurno} resolve={resolve} onOpen={() => setSelectedTurno(nextTurno)} />}
+
+      <TiendaComprasMascota petId={id} />
 
       {/* Historial */}
       <section className="pv-history">

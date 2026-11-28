@@ -30,3 +30,8 @@ export function cancelReservation(slug, token) {
 export function getTienda(slug) {
   return publicRequest(`/public/tienda/${encodeURIComponent(slug)}`);
 }
+
+// Pedido de la tienda: queda guardado en el panel del local.
+export function createPedido(slug, payload) {
+  return publicRequest(`/public/tienda/${encodeURIComponent(slug)}/pedidos`, { method: "POST", body: payload });
+}
