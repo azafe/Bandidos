@@ -1,13 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { avanzarTramo, getHojaDeRuta } from "../../services/trasladosApi";
+import { avanzarTramo, cobrarComoChofer, getHojaDeRuta } from "../../services/trasladosApi";
 import { mapsLink } from "../../lib/booking/format";
 import { bandimovilWhatsAppLink } from "../../utils/whatsapp";
 import { addDaysISO, todayISO } from "../../utils/dates";
-import { NOMBRE_TRAMO, estadoTramo, faltantes, hhmm, ordenChofer, siguientePaso } from "../../lib/bandimoviles";
+import { NOMBRE_TRAMO, estadoTramo, faltantes, hhmm, ordenChofer, plata, siguientePaso } from "../../lib/bandimoviles";
 import "../../styles/bandimoviles-hoy.css";
 
-function Parada({ tramo, ahora, busy, onAvanzar }) {
+// El chofer registra lo que le pagaron. Queda a su nombre, fuera de la caja del local.
+function Cobro({ tramo, medios, busy, onCobrar }) {
+  const [abierto, setAbierto] = useState(false);
+  const efectivo = medios.find((m) => /efectivo/i.test(m.name)) || medios[0];
+  const [medio, setMedio] = useState(efectivo?.id || "");
+  if (tramo.bonificado) return null;
+  if (tramo.cobrado) return <p className="bh-cobro bh-cobro--ok">✓ Traslado cobrado</p>;
+  if (tramo.precio == null) return <p className="bh-cobro bh-cobro--warn">Precio sin cargar: si te pagan, avisá al local.</p>;
+  if (!abierto) return <button type="button" className="bh-btn bhc-cobrar" disabled={busy} onClick={() => setAbierto(true)}>💵 Me pagaron {plata(tramo.precio)}</button>;
+  return <div className="bh-cobro-form" role="group" aria-label="Registrar lo que te pagaron">
+    <p><strong>¿Cómo te pagaron {plata(tramo.precio)}?</strong></p>
+    <div className="bh-chips">{medios.map((m) => <button type="button" key={m.id} className="bh-chip bh-chip--big" aria-pressed={medio === m.id} onClick={() => setMedio(m.id)}>{m.name}</button>)}</div>
+    <small>Queda a tu nombre: esa plata la rendís al local.</small>
+    <div className="bh-inline"><button type="button" className="bh-btn bh-btn--primary" disabled={busy || !medio} onClick={() => onCobrar(tramo, medio)}>Registrar cobro</button><button type="button" className="bh-btn" onClick={() => setAbierto(false)}>Cancelar</button></div>
+  </div>;
+}
+
+function Parada({ tramo, ahora, busy, onAvanzar, medios, onCobrar }) {
   const paso = siguientePaso(tramo, tramo.pet_name);
   const estado = estadoTramo(tramo);
   const falta = faltantes(tramo);
@@ -30,6 +47,7 @@ function Parada({ tramo, ahora, busy, onAvanzar }) {
     </div>
     {falta.length > 0 ? <p className="bhc-falta">Falta {falta.join(", ")}. Pedile al local que lo complete.</p>
       : paso && <button type="button" className="bh-btn bh-btn--primary bhc-grande" disabled={busy} onClick={() => onAvanzar(tramo, paso)}>{paso.label}</button>}
+    <Cobro tramo={tramo} medios={medios} busy={busy} onCobrar={onCobrar} />
   </article>;
 }
 
@@ -37,6 +55,7 @@ export default function MisTrasladosPage() {
   const { user } = useAuth();
   const [fecha, setFecha] = useState(todayISO);
   const [items, setItems] = useState([]);
+  const [medios, setMedios] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -49,7 +68,7 @@ export default function MisTrasladosPage() {
     setError("");
     try {
       const result = await getHojaDeRuta({ fecha });
-      if (id === generation.current) setItems(result.items || []);
+      if (id === generation.current) { setItems(result.items || []); setMedios(result.medios_pago || []); }
     } catch (err) {
       if (id === generation.current) { setItems([]); setError(err.message || "No se pudieron cargar tus traslados."); }
     } finally {
@@ -74,6 +93,21 @@ export default function MisTrasladosPage() {
       setToast({ msg: paso.estado === "entregado" ? `✓ ${tramo.pet_name || "Mascota"}: listo.` : `${tramo.pet_name || "Mascota"} a bordo.` });
     } catch (err) {
       setToast({ msg: err.message || "No se pudo guardar. Probá de nuevo.", error: true });
+    } finally {
+      await load();
+      setBusy(false);
+      timer.current = setTimeout(() => setToast(null), 4000);
+    }
+  }
+
+  async function cobrar(tramo, medio) {
+    setBusy(true);
+    clearTimeout(timer.current);
+    try {
+      await cobrarComoChofer(tramo.id, medio);
+      setToast({ msg: `💵 Cobro de ${tramo.pet_name || "la mascota"} registrado.` });
+    } catch (err) {
+      setToast({ msg: err.message || "No se pudo registrar el cobro.", error: true });
     } finally {
       await load();
       setBusy(false);
@@ -108,10 +142,10 @@ export default function MisTrasladosPage() {
       : loading ? <p className="bh-empty" role="status">Cargando…</p>
         : !activos.length ? <div className="bh-card bh-empty"><span aria-hidden="true">🐾</span><h2>No tenés traslados {hoy ? "hoy" : manana ? "mañana" : "este día"}</h2><p>Cuando te asignen uno, aparece acá.</p></div>
           : <>
-            {ahora ? <><p className="bhc-label">Ahora</p><Parada tramo={ahora} ahora busy={busy} onAvanzar={avanzar} /></>
+            {ahora ? <><p className="bhc-label">Ahora</p><Parada tramo={ahora} ahora busy={busy} onAvanzar={avanzar} medios={medios} onCobrar={cobrar} /></>
               : <div className="bh-card bh-empty"><span aria-hidden="true">🎉</span><h2>¡Terminaste el recorrido!</h2></div>}
-            {despues.length > 0 && <><p className="bhc-label">Después</p>{despues.map((t) => <Parada key={t.id} tramo={t} busy={busy} onAvanzar={avanzar} />)}</>}
-            {hechos.length > 0 && <details className="bhc-hechas"><summary>Listos ({hechos.length})</summary><ul>{hechos.map((t) => <li key={t.id}>✓ {hhmm(t.hora_programada) || "—"} · {NOMBRE_TRAMO[t.tipo]} · {t.pet_name}</li>)}</ul></details>}
+            {despues.length > 0 && <><p className="bhc-label">Después</p>{despues.map((t) => <Parada key={t.id} tramo={t} busy={busy} onAvanzar={avanzar} medios={medios} onCobrar={cobrar} />)}</>}
+            {hechos.length > 0 && <details className="bhc-hechas"><summary>Listos ({hechos.length})</summary><ul>{hechos.map((t) => <li key={t.id}>✓ {hhmm(t.hora_programada) || "—"} · {NOMBRE_TRAMO[t.tipo]} · {t.pet_name}{t.tipo === "entrega" && <Cobro tramo={t} medios={medios} busy={busy} onCobrar={cobrar} />}</li>)}</ul></details>}
           </>}
   </div>;
 }

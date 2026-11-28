@@ -80,3 +80,11 @@ test("las cuentas se dicen en una frase", async () => {
   assert.equal(cuentaEnPalabras({ name: "Ana", saldo_confirmado_pendiente: 0, saldo_por_confirmar: null }).texto, "Faltan datos para saber la cuenta de Ana");
   assert.equal(cuentaEnPalabras({ name: "Ana", saldo_confirmado_pendiente: 0, saldo_por_confirmar: 0 }).texto, "Ana está al día");
 });
+
+test("un traslado nuevo de la Planilla sale con tramos, horas y chofer", async () => {
+  const { tramosNuevos } = await import("./bandimoviles.js");
+  const ambos = tramosNuevos({ direccion: " San Martín 1 ", horaBusqueda: "09:00", choferId: "j", vehiculoId: "v" });
+  assert.deepEqual(ambos.map((t) => [t.tipo, t.hora_programada, t.chofer_id, t.vehiculo_id, t.direccion]), [["busqueda", "09:00", "j", "v", "San Martín 1"], ["entrega", "", "j", "v", "San Martín 1"]]);
+  const solo = tramosNuevos({ tipo: "entrega", direccion: "X", horaEntrega: "17:00" });
+  assert.deepEqual(solo.map((t) => [t.tipo, t.hora_programada, t.chofer_id]), [["entrega", "17:00", null]]);
+});

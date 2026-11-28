@@ -55,3 +55,4 @@ export const importarHistoricos = (body) =>
 export const getTablero = (fecha) => apiRequest("/v2/traslados/tablero", { params: { fecha } });
 export const editarTramo = (id, cambios) => apiRequest(`/v2/traslados/${id}`, { method: "PATCH", body: cambios });
 export const asignarTramos = (ids, cambios) => apiRequest("/v2/traslados/asignar", { method: "POST", body: { ids, ...cambios } });
+export const cobrarComoChofer = (tramoId, paymentMethodId) => apiRequest(`/v2/traslados/${tramoId}/cobro-chofer`, { method: "POST", body: { payment_method_id: paymentMethodId } });

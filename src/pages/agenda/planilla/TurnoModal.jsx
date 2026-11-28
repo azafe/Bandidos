@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import Panel, { Opciones } from "./Panel";
 import { apiRequest } from "../../../services/apiClient";
 import { createAgendaTurno, updateAgendaTurno } from "../../../services/agendaApi";
-import { getTrasladoPayload, newTramos, solicitudPayload } from "../../../lib/traslados";
+import { getTrasladoPayload, solicitudPayload } from "../../../lib/traslados";
+import { tramosNuevos } from "../../../lib/bandimoviles";
+import { useApiResource } from "../../../hooks/useApiResource";
 import { formatoPlata, hora, montoDe } from "../../../lib/planilla";
 import { normalizarId } from "../../../lib/cierreDia";
 
@@ -25,6 +27,11 @@ export default function TurnoModal({ fecha, time, mascota, nuevoNombre, turno, c
     direccion: turno?.traslado_direccion || mascota?.address || "",
     trasMonto: turno?.traslado_amount ? String(Math.round(Number(turno.traslado_amount))) : "",
     trasSinCargo: !!turno?.traslado_bonificado,
+    trasTipo: "ambos",
+    horaBusqueda: "",
+    horaEntrega: "",
+    chofer: "",
+    movil: "",
     sena: Number(turno?.deposit_amount) > 0 ? "si" : "no",
     senaMonto: Number(turno?.deposit_amount) > 0 ? String(Math.round(Number(turno.deposit_amount))) : "",
     senaMedio: turno?.deposit_payment_method_id ? String(turno.deposit_payment_method_id) : "",
@@ -33,6 +40,13 @@ export default function TurnoModal({ fecha, time, mascota, nuevoNombre, turno, c
     precioTocado: montoDe(turno?.price) > 0,
   }));
   const [error, setError] = useState("");
+  // Chofer y móvil opcionales al agendar: así el traslado sale listo para el día.
+  const trasladoNuevo = f.tras === "si" && !(editando && turno.traslado);
+  const empleados = useApiResource("/v2/employees");
+  const vehiculos = useApiResource("/v2/vehiculos");
+  const choferes = empleados.items.filter((e) => e.is_driver && e.status === "active");
+  const moviles = vehiculos.items.filter((v) => v.activo);
+  const movilElegido = f.movil || (moviles.length === 1 ? String(moviles[0].id) : "");
   const [guardando, setGuardando] = useState(false);
   const set = (patch) => { setF((prev) => ({ ...prev, ...patch })); setError(""); };
   const aviso = mascota?.behavior || "";
@@ -69,7 +83,8 @@ export default function TurnoModal({ fecha, time, mascota, nuevoNombre, turno, c
     };
     const traslado = getTrasladoPayload(trasForm, editando ? turno : null);
     if (trasForm.traslado && !(editando && turno.traslado)) {
-      const tramos = newTramos().map((t) => ({ ...t, direccion: f.direccion.trim() }));
+      const tramos = tramosNuevos({ tipo: f.trasTipo, direccion: f.direccion, horaBusqueda: f.horaBusqueda, horaEntrega: f.horaEntrega,
+        choferId: f.chofer || null, vehiculoId: f.chofer ? movilElegido || null : null });
       traslado.traslado_solicitud = solicitudPayload(trasForm, tramos, fecha);
     }
     const base = {
@@ -158,6 +173,13 @@ export default function TurnoModal({ fecha, time, mascota, nuevoNombre, turno, c
                 {MONTOS_TRASLADO.map((m) => <button key={m} type="button" className="pl-opt small" aria-pressed={!f.trasSinCargo && montoDe(f.trasMonto) === m} onClick={() => set({ trasMonto: String(m), trasSinCargo: false })}>{formatoPlata(m)}</button>)}
                 <button type="button" className="pl-opt small" aria-pressed={f.trasSinCargo} onClick={() => set({ trasSinCargo: !f.trasSinCargo })}>Sin cargo</button>
               </div>
+              {trasladoNuevo && <>
+                <div className="pl-field wide">¿Qué necesita?<Opciones opciones={[{ value: "ambos", label: "Ida y vuelta" }, { value: "busqueda", label: "Solo buscar" }, { value: "entrega", label: "Solo llevar" }]} valor={f.trasTipo} onChange={(v) => set({ trasTipo: v })} etiqueta="Tramos del traslado" className="small" /></div>
+                {f.trasTipo !== "entrega" && <label>Buscar a las <small>(opcional)</small><input type="time" step="300" value={f.horaBusqueda} onChange={(e) => set({ horaBusqueda: e.target.value.slice(0, 5) })} /></label>}
+                {f.trasTipo !== "busqueda" && <label>Llevar a las <small>(opcional)</small><input type="time" step="300" value={f.horaEntrega} onChange={(e) => set({ horaEntrega: e.target.value.slice(0, 5) })} /></label>}
+                {choferes.length > 0 && <div className="pl-field wide">¿Quién maneja? <small>(opcional)</small><Opciones opciones={[{ value: "", label: "Después" }, ...choferes.map((c) => ({ value: String(c.id), label: c.name }))]} valor={f.chofer} onChange={(v) => set({ chofer: v })} etiqueta="Chofer del traslado" className="small" /></div>}
+                {f.chofer && moviles.length > 1 && <div className="pl-field wide">Móvil<Opciones opciones={[{ value: "", label: "Después" }, ...moviles.map((m) => ({ value: String(m.id), label: m.nombre }))]} valor={f.movil} onChange={(v) => set({ movil: v })} etiqueta="Móvil del traslado" className="small" /></div>}
+              </>}
             </div>
           )}
         </div>
