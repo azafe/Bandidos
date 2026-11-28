@@ -644,3 +644,9 @@
   font-weight: 600;
   color: var(--text-2);
 }
+
+.tn-send-error {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+}

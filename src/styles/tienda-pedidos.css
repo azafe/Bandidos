@@ -1,0 +1,47 @@
+/* Pedidos online (src/pages/petshop/pedidos). Prefijo "tp-". */
+.tp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+.tp-card { display: flex; flex-direction: column; gap: 12px; border-left: 4px solid var(--border, #ececf3); }
+.tp-card--nuevo { border-left-color: var(--warn, #d97706); }
+.tp-card--confirmado, .tp-card--listo { border-left-color: var(--brand-magenta, #d948ef); }
+.tp-card--entregado { border-left-color: var(--ok, #16a34a); }
+.tp-card__head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.tp-card__code { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; color: var(--brand-magenta, #d948ef); }
+.tp-card__name { margin: 2px 0; font-size: 1.05rem; }
+.tp-pro { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-muted, #6b7180); }
+.tp-badge { flex: none; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.tp-badge--warn { background: #fdf1e3; color: #92400e; }
+.tp-badge--info { background: #fae8ff; color: #86198f; }
+.tp-badge--ok { background: #e7f6ee; color: #15803d; }
+.tp-badge--muted { background: #eef0f6; color: #5b6170; }
+.tp-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tp-items li { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; font-size: 0.92rem; }
+.tp-items__qty { font-weight: 700; }
+.tp-items__name small { display: block; font-size: 0.78rem; color: var(--text-muted, #6b7180); }
+.tp-items__price { font-variant-numeric: tabular-nums; }
+.tp-total { margin: 0; display: flex; justify-content: space-between; border-top: 1px solid var(--border, #ececf3); padding-top: 8px; }
+.tp-meta { margin: 0; display: grid; gap: 4px; font-size: 0.86rem; }
+.tp-meta div { display: grid; grid-template-columns: 72px 1fr; gap: 8px; }
+.tp-meta dt { color: var(--text-muted, #6b7180); }
+.tp-meta dd { margin: 0; }
+.tp-warn { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fdf1e3; color: #92400e; font-size: 0.84rem; }
+.tp-items .tp-warn { padding: 0; background: none; }
+.tp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.tp-medio { display: grid; gap: 4px; font-size: 0.8rem; color: var(--text-muted, #6b7180); flex: 1 1 160px; }
+.tp-medio select { min-height: 44px; }
+.tp-cancel { color: var(--bad, #dc2626); }
+.tp-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tp-count {
+  display: inline-flex; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px;
+  border-radius: 999px; background: var(--brand-magenta, #d948ef); color: #fff;
+  font-size: 0.72rem; font-weight: 700; align-items: center; justify-content: center;
+}
+
+/* Ficha de la mascota: compras en la tienda. */
+.tp-ficha { display: grid; gap: 8px; }
+.tp-ficha__row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border, #ececf3); font-size: 0.9rem; }
+.tp-ficha__row:first-of-type { border-top: 0; }
+.tp-ficha__items { color: var(--text-muted, #6b7180); font-size: 0.82rem; }
+
+.tp-notice { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 12px 14px; border-radius: 12px; font-size: 0.9rem; }
+.tp-notice--ok { background: #e7f6ee; color: #15803d; }
+.tp-notice--warn { background: #fdf1e3; color: #92400e; }

@@ -5,6 +5,7 @@ import { useApiResource } from "../../hooks/useApiResource";
 import { apiRequest } from "../../services/apiClient";
 import Modal from "../../components/ui/Modal";
 import TiendaProductoPanel from "../../components/tienda/TiendaProductoPanel";
+import { getPedidos } from "../../services/tiendaApi";
 import { todayISO, toISO } from "../../utils/dates";
 import { showApiError } from "../../utils/errorDialog";
 import "../../styles/petshop.css";
@@ -79,6 +80,17 @@ export default function PetShopPage() {
     en_tienda: false,
   });
   const [editingProductId, setEditingProductId] = useState(null);
+  // Pedidos de la tienda esperando confirmación (el botón los muestra).
+  const [pedidosNuevos, setPedidosNuevos] = useState(0);
+  useEffect(() => {
+    let active = true;
+    getPedidos({ status: "nuevo" })
+      .then((data) => active && setPedidosNuevos(data?.counts?.nuevo ?? 0))
+      .catch(() => {}); // backend sin la etapa 2: el botón sale sin número
+    return () => {
+      active = false;
+    };
+  }, []);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isEditingProductModal, setIsEditingProductModal] = useState(false);
   const [productModalForm, setProductModalForm] = useState({
@@ -567,9 +579,14 @@ export default function PetShopPage() {
             Ventas y productos del local, en un flujo operativo directo.
           </p>
         </div>
-        <Link to="/petshop/stock" className="btn-secondary petshop-stock-link">
-          Stock y conteo →
-        </Link>
+        <div className="petshop-header-links">
+          <Link to="/petshop/pedidos" className="btn-secondary petshop-stock-link">
+            Pedidos online{pedidosNuevos > 0 ? ` (${pedidosNuevos} nuevos)` : ""} →
+          </Link>
+          <Link to="/petshop/stock" className="btn-secondary petshop-stock-link">
+            Stock y conteo →
+          </Link>
+        </div>
       </header>
 
       <div className="card petshop-tabs">

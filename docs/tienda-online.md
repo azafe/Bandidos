@@ -30,10 +30,31 @@ Backend (`azafe/Bandidos-backend`): migración `038_tienda_online.sql`
 `/v2/booking/settings`. Lógica en `src/tienda.js`, tests en
 `tests/tienda.test.js`.
 
+## Etapa 2: pedidos en el panel
+
+- **El pedido se guarda.** Al tocar "Enviar pedido", la tienda lo registra en
+  el backend (precios del servidor, solo productos publicados con stock) y
+  muestra el código. El mensaje de WhatsApp queda como aviso opcional. Si el
+  backend no responde, ofrece mandarlo solo por WhatsApp como antes.
+- **PetShop → Pedidos online** (`/petshop/pedidos`), con la cantidad de nuevos
+  en el botón del PetShop y aviso push al local:
+  - *Nuevos*: no tocan el stock. Muestra si algún producto no alcanza.
+  - *Confirmar* (eligiendo el medio de pago, sugerido por lo que eligió el
+    cliente): crea una **venta del PetShop**, descuenta stock y entra en los
+    reportes. Avisa si algo quedó en negativo.
+  - *Marcar listo*, *Entregado*, y *Cancelar* (si estaba confirmado, borra la
+    venta y el stock vuelve).
+  - Botón para avisarle al cliente por WhatsApp.
+- **Ficha de la mascota:** "Compras en la tienda", por la mascota (mismo
+  celular y nombre) o por el celular del dueño.
+
+Backend: migración `039_tienda_pedidos.sql` (aplicar **antes** de desplegar),
+`POST /public/tienda/:slug/pedidos`, `GET /v2/tienda/pedidos`,
+`POST /v2/tienda/pedidos/:id/estado`. Lógica en `src/tiendaPedidos.js`, tests
+en `tests/tienda-pedidos.test.js`.
+
 ## Próximas etapas
 
-2. Pedidos guardados en el panel: descuentan stock del PetShop y quedan en la
-   ficha del cliente.
 3. Pago con Mercado Pago.
 4. Zonas de envío y pedidos como paradas del Bandimóvil.
 5. Precios para peluquerías.

@@ -8,7 +8,7 @@
 // La categoría elegida va en la URL (?cat=...) para compartir un link directo.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { getTienda } from "../../services/publicBookingApi";
+import { createPedido, getTienda } from "../../services/publicBookingApi";
 import { accentStyle } from "../../lib/booking/accent";
 import { mapsLink, whatsappLink } from "../../lib/booking/format";
 import {
@@ -35,7 +35,7 @@ import "../../styles/tienda.css";
 
 const cartKey = (slug) => `bandidos_tienda_carrito_${slug}`;
 const formKey = (slug) => `bandidos_tienda_datos_${slug}`;
-const EMPTY_FORM = { name: "", phone: "", petName: "", isPro: false, business: "", delivery: "", address: "", payment: "", notes: "" };
+const EMPTY_FORM = { name: "", phone: "", petName: "", isPro: false, business: "", delivery: "", address: "", payment: "", notes: "", website: "" };
 // Productos donde conviene aclarar algo (talle, variante): por el nombre.
 function noteHint(product) {
   const texto = `${product.name} ${product.category ?? ""}`;
@@ -173,7 +173,9 @@ export default function TiendaPage() {
   const [form, setForm] = useState(() => ({ ...EMPTY_FORM, ...readJSON(formKey(slug), {}), notes: "" }));
   const [sheet, setSheet] = useState(null); // null | "cart" | "checkout"
   const [errors, setErrors] = useState({});
-  const [sent, setSent] = useState(null); // { code, link, firstName }
+  const [sent, setSent] = useState(null); // { code, link, firstName, saved }
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState(null); // { message, fallback }
 
   useEffect(() => {
     let active = true;
@@ -244,7 +246,26 @@ export default function TiendaPage() {
     setSheet("checkout");
   }
 
-  function sendOrder() {
+  function finish(code, saved) {
+    const text = buildOrderMessage({ code, summary, form, shopName: business.name });
+    const link = whatsappLink(business.whatsapp, text);
+    const { name, phone, petName, isPro, business: shopName, address } = form;
+    writeJSON(formKey(slug), { name, phone, petName, isPro, business: shopName, address });
+    setSent({ code, link, firstName: name.trim().split(/\s+/)[0], saved });
+    setCart([]);
+    setSheet(null);
+    setSendError(null);
+  }
+
+  // Si el backend no responde, el pedido igual puede salir por WhatsApp.
+  function sendByWhatsAppOnly() {
+    const code = orderCode();
+    finish(code, false);
+    const text = buildOrderMessage({ code, summary, form, shopName: business.name });
+    window.open(whatsappLink(business.whatsapp, text), "_blank", "noopener");
+  }
+
+  async function sendOrder() {
     const errs = validateCheckout(form);
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
@@ -252,15 +273,46 @@ export default function TiendaPage() {
       document.getElementById(`tn-${first}`)?.focus();
       return;
     }
-    const code = orderCode();
-    const text = buildOrderMessage({ code, summary, form, shopName: business.name });
-    const link = whatsappLink(business.whatsapp, text);
-    const { name, phone, petName, isPro, business: shopName, address } = form;
-    writeJSON(formKey(slug), { name, phone, petName, isPro, business: shopName, address });
-    setSent({ code, link, firstName: name.trim().split(/\s+/)[0], summary });
-    setCart([]);
-    setSheet(null);
-    window.open(link, "_blank", "noopener");
+    setSending(true);
+    setSendError(null);
+    try {
+      const res = await createPedido(slug, {
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        pet_name: form.isPro ? null : form.petName.trim() || null,
+        is_pro: Boolean(form.isPro),
+        business_name: form.isPro ? form.business.trim() : null,
+        delivery: form.delivery,
+        address: needsAddress(form.delivery) ? form.address.trim() : null,
+        payment: form.payment || null,
+        notes: form.notes.trim() || null,
+        website: form.website || "",
+        items: cart.map((l) => ({ product_id: l.id, quantity: l.qty, note: l.note?.trim() || null })),
+      });
+      finish(res.code, true);
+    } catch (err) {
+      if (err?.status === 409) {
+        // Algo se agotó o se despublicó mientras armaba el pedido: se recarga.
+        try {
+          const data = await getTienda(slug);
+          setProducts(data.products ?? []);
+          const disponibles = new Map((data.products ?? []).filter((p) => p.disponible).map((p) => [p.id, p]));
+          setCart((c) => sanitizeCart(c, (id) => disponibles.get(id) ?? null));
+        } catch {
+          /* se queda con lo que había */
+        }
+        setSendError({ message: "Uno de los productos se agotó recién. Revisá el pedido y volvé a enviarlo." });
+        setSheet("cart");
+      } else if (err?.status === 429) {
+        setSendError({ message: "Ya tenés varios pedidos esperando confirmación. Escribinos por WhatsApp y lo vemos.", fallback: true });
+      } else if (err?.status === 400) {
+        setSendError({ message: "Revisá los datos: el celular o la dirección no parecen válidos." });
+      } else {
+        setSendError({ message: "No pudimos registrar el pedido. Revisá tu conexión o mandalo por WhatsApp.", fallback: true });
+      }
+    } finally {
+      setSending(false);
+    }
   }
 
   // ── Estados de carga ────────────────────────────────────────────────
@@ -307,13 +359,22 @@ export default function TiendaPage() {
         <div className="bk-wrap bk-done">
           <Celebration accent={themeStyle["--accent"]} />
           <h1 className="bk-done__title">¡Gracias, {sent.firstName}!</h1>
-          <p className="bk-done__lead">
-            Tu pedido <strong>{sent.code}</strong> quedó armado en WhatsApp. <strong>Tocá enviar</strong> en el chat y
-            te respondemos para confirmar stock, precio final y entrega.
-          </p>
-          <Button variant="whatsapp" size="lg" className="bk-btn--block" href={sent.link}>
-            <WhatsAppIcon /> Abrir WhatsApp de nuevo
-          </Button>
+          {sent.saved ? (
+            <p className="bk-done__lead">
+              Recibimos tu pedido <strong>{sent.code}</strong>. La peluquería lo confirma y te escribe por WhatsApp. Si
+              querés avisar ya, mandá el mensaje.
+            </p>
+          ) : (
+            <p className="bk-done__lead">
+              Tu pedido <strong>{sent.code}</strong> quedó armado en WhatsApp. <strong>Tocá enviar</strong> en el chat y
+              te respondemos para confirmar stock, precio final y entrega.
+            </p>
+          )}
+          {sent.link && (
+            <Button variant="whatsapp" size="lg" className="bk-btn--block" href={sent.link}>
+              <WhatsAppIcon /> {sent.saved ? "Avisar por WhatsApp" : "Abrir WhatsApp de nuevo"}
+            </Button>
+          )}
           <button type="button" className="bk-again tn-again" onClick={() => setSent(null)}>
             Seguir comprando
           </button>
@@ -414,6 +475,7 @@ export default function TiendaPage() {
 
       <BottomSheet open={sheet === "cart"} onClose={() => setSheet(null)} labelledBy="tn-cart-title">
         <h2 id="tn-cart-title" className="bk-sheet__title">Tu pedido</h2>
+        {sendError && !sendError.fallback && sheet === "cart" && <Notice variant="warn">{sendError.message}</Notice>}
         {summary.lines.length === 0 ? (
           <>
             <p className="bk-sheet__text">Todavía no agregaste nada.</p>
@@ -471,7 +533,7 @@ export default function TiendaPage() {
 
       <BottomSheet open={sheet === "checkout"} onClose={() => setSheet(null)} labelledBy="tn-checkout-title">
         <h2 id="tn-checkout-title" className="bk-sheet__title">¿A nombre de quién?</h2>
-        <p className="bk-sheet__text">Armamos el mensaje con tu pedido y lo mandás por WhatsApp. No se cobra nada todavía.</p>
+        <p className="bk-sheet__text">Te llega la confirmación por WhatsApp. No se cobra nada todavía.</p>
         <div className="bk-form tn-form">
           <Field label="Tu nombre" required htmlFor="tn-name" error={errors.name}>
             <input id="tn-name" className="bk-input" autoComplete="name" value={form.name} onChange={(e) => setField("name", e.target.value)} />
@@ -530,8 +592,27 @@ export default function TiendaPage() {
             <textarea id="tn-notes" className="bk-textarea" rows={2} value={form.notes} onChange={(e) => setField("notes", e.target.value)} />
           </Field>
         </div>
-        <Button variant="whatsapp" size="lg" className="bk-btn--block" onClick={sendOrder}>
-          <WhatsAppIcon /> Enviar pedido por WhatsApp
+        {sendError && (
+          <div className="tn-send-error">
+            <Notice variant="error" role="alert">{sendError.message}</Notice>
+            {sendError.fallback && canOrder && (
+              <Button variant="whatsapp-outline" className="bk-btn--block" onClick={sendByWhatsAppOnly}>
+                <WhatsAppIcon /> Mandarlo por WhatsApp
+              </Button>
+            )}
+          </div>
+        )}
+        {/* Trampa para bots: una persona no ve ni completa este campo. */}
+        <input
+          className="bk-hp"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          value={form.website || ""}
+          onChange={(e) => setField("website", e.target.value)}
+        />
+        <Button size="lg" className="bk-btn--block" disabled={sending} onClick={sendOrder}>
+          {sending ? "Enviando…" : "Enviar pedido"}
         </Button>
         <Button variant="ghost" className="bk-btn--block" onClick={() => setSheet("cart")}>
           Volver al pedido
