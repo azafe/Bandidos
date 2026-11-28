@@ -155,11 +155,14 @@ export default function TrasladosResultadosPage() {
   const unknownConditions = data?.operaciones.filter((o) => o.condiciones_pendientes) || [];
   const distributions = data?.operaciones.filter((o) => o.sin_distribuir || o.vehiculos.length > 1 || o.reparto.length > 0) || [];
   const completed = selected?.resultado !== null && selected?.resultado !== undefined;
+  // Provisoria solo si se conocen cobros, pago a choferes y gastos: un importe desconocido no es cero.
+  const provisoria = !completed && selected && [selected.ingresos, selected.pago_choferes, selected.gastos].every((v) => v !== null && v !== undefined)
+    ? Number(selected.ingresos) - Number(selected.pago_choferes) - Number(selected.gastos) : null;
   const monthLabel = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)) - 1, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" });
   const panel = (id) => ({ id, open: !!sections[id], onToggle: toggleSection });
   return <div className="page-content traslados-resultados resultados-page">
     <header className="resultados-heading">
-      <div><h1>Bandimóviles</h1><p>Resultados del mes</p></div>
+      <div><h1>Resultados</h1><p>¿Cuánto dejaron los traslados este mes?</p></div>
       <button type="button" className="resultados-refresh" disabled={loading || busy} onClick={load} aria-label="Actualizar resultados"><span aria-hidden="true">↻</span> Actualizar</button>
     </header>
     <div className="resultados-filtros">
@@ -170,8 +173,9 @@ export default function TrasladosResultadosPage() {
     {message && <p role="status" className="resultados-message">{message}</p>}
     {loading ? <p role="status">Cargando resultados…</p> : selected ? <>
       <section className={`resultados-balance${completed && selected.resultado < 0 ? " resultados-balance--negative" : ""}`} aria-label="Resultado del período">
-        <span className="resultados-eyebrow">Resultado del mes</span>
-        <h2>{completed ? fmt(selected.resultado) : "Ganancia por calcular"}</h2>
+        <span className="resultados-eyebrow">{completed ? "Resultado del mes" : provisoria != null ? "Ganancia provisoria (con lo cargado hasta hoy)" : "Resultado del mes"}</span>
+        <h2>{completed ? fmt(selected.resultado) : provisoria != null ? fmt(provisoria) : "Ganancia por calcular"}</h2>
+        {selected.ingresos != null && <p className="resultados-cuenta-simple">Cobrado {fmt(selected.ingresos)} − choferes {fmt(selected.pago_choferes)} − gastos {fmt(selected.gastos)}</p>}
         <p>{selected.nombre} · {monthLabel}</p>
         <span className={`resultados-status${completed ? " resultados-status--ready" : ""}`}>{completed ? "Resultado calculado" : financialPending.length ? `${financialPending.length} pendientes por revisar` : "Falta completar información"}</span>
         <details className="resultados-ayuda"><summary>Cómo se calcula</summary><p>Cobros registrados menos el pago pactado a choferes y los gastos del período. El dinero cobrado por un chofer no determina su remuneración. Los presupuestos y los cobros pendientes no son ingresos cobrados.</p><p>En consultas parciales desde Inicio, los gastos fijos se prorratean por días.</p></details>

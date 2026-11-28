@@ -16,11 +16,9 @@ import DailyIncomesPage from "./pages/expenses/DailyIncomesPage";
 import SuppliersPage from "./pages/suppliers/SuppliersPage";
 import SupplierDetailPage from "./pages/suppliers/SupplierDetailPage";
 import TrasladosSettingsPage from "./pages/traslados/TrasladosSettingsPage";
-import TrasladosDiaPage from "./pages/traslados/TrasladosDiaPage";
 import TrasladosResultadosPage from "./pages/traslados/TrasladosResultadosPage";
 import TrasladosRendicionesPage from "./pages/traslados/TrasladosRendicionesPage";
-import BandimovilesLayout from "./pages/traslados/BandimovilesLayout";
-import BandimovilesInicioPage from "./pages/traslados/BandimovilesInicioPage";
+import BandimovilesLayout, { BandimovilesIndex, BandimovilesRutas } from "./pages/traslados/BandimovilesLayout";
 import EmployeesPage from "./pages/employees/EmployeesPage";
 import EmployeeDetailPage from "./pages/employees/EmployeeDetailPage";
 import LoginPage from "./pages/auth/LoginPage";
@@ -119,8 +117,8 @@ function App() {
                   <Route path="/agenda" element={<PlanillaPage />} />
                   <Route path="/agenda/clasica" element={<AgendaPage />} />
                   <Route path="/traslados" element={<BandimovilesLayout />}>
-                    <Route index element={<BandimovilesInicioPage />} />
-                    <Route path="dia" element={<TrasladosDiaPage />} />
+                    <Route index element={<BandimovilesIndex />} />
+                    <Route path="dia" element={<BandimovilesRutas />} />
                     <Route path="resultados" element={<AdminGuard><TrasladosResultadosPage /></AdminGuard>} />
                     <Route path="rendiciones" element={<AdminGuard><TrasladosRendicionesPage /></AdminGuard>} />
                     <Route path="configuracion" element={<AdminGuard><TrasladosSettingsPage /></AdminGuard>} />

@@ -51,3 +51,8 @@ export const revisarHistoricos = () =>
   apiRequest("/v2/traslados/historicos/revision", { params: { hasta: "2026-10-15" } });
 export const importarHistoricos = (body) =>
   apiRequest("/v2/traslados/historicos/importar", { method: "POST", body });
+// Bandimóviles 2.0
+export const getTablero = (fecha) => apiRequest("/v2/traslados/tablero", { params: { fecha } });
+export const editarTramo = (id, cambios) => apiRequest(`/v2/traslados/${id}`, { method: "PATCH", body: cambios });
+export const asignarTramos = (ids, cambios) => apiRequest("/v2/traslados/asignar", { method: "POST", body: { ids, ...cambios } });
+export const cobrarComoChofer = (tramoId, paymentMethodId) => apiRequest(`/v2/traslados/${tramoId}/cobro-chofer`, { method: "POST", body: { payment_method_id: paymentMethodId } });
