@@ -25,6 +25,9 @@ registerRoute(
   })
 );
 
+// Solo rutas propias conocidas: un push nunca abre una dirección arbitraria.
+const RUTAS_PUSH = ["/chat", "/traslados", "/traslados/dia"];
+
 self.addEventListener("push", (event) => {
   if (!event.data) return;
   const data = event.data.json();
@@ -33,7 +36,7 @@ self.addEventListener("push", (event) => {
       body: data.body,
       icon: "/icon-192x192.png",
       badge: "/icon-192x192.png",
-      data: { path: data.url === "/chat" ? "/chat" : "/" },
+      data: { path: RUTAS_PUSH.includes(data.url) ? data.url : "/" },
     })
   );
 });
@@ -44,11 +47,11 @@ self.addEventListener("notificationclick", (event) => {
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if (client.url.includes(self.location.origin) && "focus" in client) {
-          const path = event.notification.data?.path === "/chat" ? "/chat" : "/";
+          const path = RUTAS_PUSH.includes(event.notification.data?.path) ? event.notification.data.path : "/";
           return client.navigate(path).then(() => client.focus());
         }
       }
-      if (self.clients.openWindow) return self.clients.openWindow(event.notification.data?.path === "/chat" ? "/chat" : "/");
+      if (self.clients.openWindow) return self.clients.openWindow(RUTAS_PUSH.includes(event.notification.data?.path) ? event.notification.data.path : "/");
     })
   );
 });
