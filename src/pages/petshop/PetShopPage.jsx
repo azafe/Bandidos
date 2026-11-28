@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useApiResource } from "../../hooks/useApiResource";
 import { apiRequest } from "../../services/apiClient";
 import Modal from "../../components/ui/Modal";
+import TiendaProductoPanel from "../../components/tienda/TiendaProductoPanel";
 import { todayISO, toISO } from "../../utils/dates";
 import { showApiError } from "../../utils/errorDialog";
 import "../../styles/petshop.css";
@@ -75,6 +76,7 @@ export default function PetShopPage() {
     price: "",
     stock: "",
     stock_min: "",
+    en_tienda: false,
   });
   const [editingProductId, setEditingProductId] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -282,6 +284,7 @@ export default function PetShopPage() {
       price: "",
       stock: "",
       stock_min: "",
+      en_tienda: false,
     });
     setEditingProductId(null);
   }
@@ -322,6 +325,7 @@ export default function PetShopPage() {
       price: toNumber(productForm.price, 0),
       stock: toNumber(productForm.stock, 0),
       stock_min: toNumber(productForm.stock_min, 0),
+      ...(editingProductId ? {} : { en_tienda: Boolean(productForm.en_tienda) }),
     };
 
     try {
@@ -1448,6 +1452,19 @@ export default function PetShopPage() {
                 />
               </div>
             </div>
+            {!editingProductId && (
+              <label className="tn-admin__check">
+                <input
+                  type="checkbox"
+                  checked={productForm.en_tienda}
+                  onChange={(e) => setProductForm((prev) => ({ ...prev, en_tienda: e.target.checked }))}
+                />
+                <span>
+                  Publicar en la tienda online
+                  <small>La descripción y la foto se cargan después, desde el detalle del producto.</small>
+                </span>
+              </label>
+            )}
             <div className="form-actions">
               <button type="submit" className="btn-primary">
                 {editingProductId ? "Guardar cambios" : "Guardar producto"}
@@ -1545,6 +1562,7 @@ export default function PetShopPage() {
                               <span className="petshop-product-table__critical-dot" title="Stock crítico" />
                             )}
                             <span className="petshop-product-table__name">{product.name}</span>
+                            {product.en_tienda && <span className="tn-admin__pill">En tienda</span>}
                             {product.sku && (
                               <span className="petshop-product-table__sku">{product.sku}</span>
                             )}
@@ -1681,6 +1699,13 @@ export default function PetShopPage() {
                 <div>
                   <strong>Stock mínimo:</strong> {selectedProduct.stock_min ?? 0}
                 </div>
+                <TiendaProductoPanel
+                  product={selectedProduct}
+                  onSaved={async (updated) => {
+                    setSelectedProduct((prev) => (prev ? { ...prev, ...updated } : prev));
+                    await refreshProducts();
+                  }}
+                />
               </div>
             )}
             <div className="modal-actions">

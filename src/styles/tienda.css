@@ -1,0 +1,646 @@
+/* ===== Tienda Bandidos (/tienda/:slug) =====
+   Se apoya en las variables y piezas de booking-ui.css (bk-page, bk-btn,
+   bk-field, bk-sheet…). Prefijo "tn-". Mobile first. */
+
+.tn-page.has-cart {
+  padding-bottom: 110px;
+}
+
+/* ── Encabezado ─────────────────────────────────────────────────────── */
+.tn-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--card);
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 6px 20px rgba(16, 18, 27, 0.05);
+  padding: 20px 0 16px;
+}
+
+.tn-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: var(--brand-grad);
+}
+
+.tn-hero__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tn-hero__id {
+  flex: 1;
+  min-width: 0;
+}
+
+.tn-hero__kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tn-hero__name {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tn-hero__lead {
+  margin: 12px 0 0;
+  font-size: 14.5px;
+  color: var(--text-2);
+}
+
+.tn-cart-btn {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tn-cart-btn__count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tn-hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.tn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tn-segment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--soft);
+}
+
+.tn-segment__btn {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tn-segment__btn.is-on {
+  background: var(--card);
+  color: var(--accent-ink);
+  box-shadow: 0 2px 8px rgba(16, 18, 27, 0.08);
+}
+
+/* ── Contenido ──────────────────────────────────────────────────────── */
+.tn-main {
+  padding-top: 18px;
+}
+
+.tn-finder,
+.tn-pro-banner {
+  margin-bottom: 14px;
+}
+
+.tn-finder__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.tn-finder__sub {
+  margin: 2px 0 10px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+
+.tn-pro-banner {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #1b1530, #3a1f5c);
+  color: #fff;
+}
+
+.tn-pro-banner h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.tn-pro-banner p {
+  margin: 0;
+  font-size: 13.5px;
+  opacity: 0.88;
+}
+
+.tn-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  margin: 0 -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+  scrollbar-width: none;
+}
+
+.tn-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.tn-chip {
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tn-chip.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ── Productos ──────────────────────────────────────────────────────── */
+.tn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.tn-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(16, 18, 27, 0.05);
+  border: 2px solid transparent;
+}
+
+.tn-card.is-match {
+  border-color: var(--accent);
+}
+
+.tn-card__media {
+  position: relative;
+}
+
+.tn-art {
+  aspect-ratio: 12 / 11;
+  width: 100%;
+  display: block;
+  padding: 10px 14px 4px;
+}
+
+.tn-art--photo {
+  padding: 0;
+  object-fit: cover;
+}
+
+.tn-badge,
+.tn-match {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  max-width: calc(100% - 16px);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tn-match {
+  top: auto;
+  bottom: 8px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.tn-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 10px 12px 12px;
+}
+
+.tn-card__name {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.tn-card__size {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.tn-card__desc {
+  margin: 6px 0 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tn-card__foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tn-price {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tn-price.is-quote {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.tn-add {
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tn-add:active {
+  transform: scale(0.98);
+}
+
+.tn-stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.tn-stepper button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tn-stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tn-stepper span {
+  min-width: 22px;
+  text-align: center;
+}
+
+.tn-fineprint {
+  margin: 20px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+/* ── Barra inferior ─────────────────────────────────────────────────── */
+.tn-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tn-bar__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.tn-bar__line2 {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+/* ── Carrito ────────────────────────────────────────────────────────── */
+.tn-lines {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+
+.tn-line {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.tn-line__art {
+  width: 56px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tn-line__art .tn-art {
+  padding: 4px;
+}
+
+.tn-line__info {
+  min-width: 0;
+}
+
+.tn-line__name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tn-line__meta {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.tn-line__note {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.tn-line__note:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--card);
+}
+
+.tn-line .tn-stepper {
+  min-height: 36px;
+}
+
+.tn-line .tn-stepper button {
+  width: 34px;
+  height: 34px;
+}
+
+.tn-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 12px 0 2px;
+  font-size: 16px;
+}
+
+.tn-total strong {
+  font-size: 20px;
+}
+
+.tn-total__note {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.tn-total + .bk-btn,
+.tn-total__note + .bk-btn {
+  margin-top: 14px;
+}
+
+/* ── Checkout ───────────────────────────────────────────────────────── */
+.tn-form {
+  margin-bottom: 16px;
+}
+
+.tn-check {
+  margin: 0 0 14px;
+}
+
+.tn-fieldset {
+  border: 0;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.tn-fieldset legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.tn-choices {
+  display: grid;
+  gap: 8px;
+}
+
+.tn-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.tn-choice.is-on {
+  border: 2px solid var(--accent);
+  padding: 11px 13px;
+  background: var(--accent-tint);
+}
+
+.tn-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tn-choice:focus-within {
+  box-shadow: 0 0 0 4px var(--accent-tint), 0 0 0 6px var(--accent);
+}
+
+.tn-choice__dot {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid #c9ccd8;
+  background: var(--card);
+}
+
+.tn-choice.is-on .tn-choice__dot {
+  border: 6px solid var(--accent);
+}
+
+.tn-choice__label {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.tn-choice__help {
+  display: block;
+  margin-top: 1px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.tn-again {
+  margin-top: 14px;
+}
+
+/* ── Escritorio ─────────────────────────────────────────────────────── */
+@media (min-width: 720px) {
+  .tn-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .tn-page .bk-wrap {
+    max-width: 1080px;
+    padding: 0 24px;
+  }
+
+  .tn-page .bk-wrap.bk-done {
+    max-width: 560px;
+  }
+
+  .tn-hero {
+    border-radius: 0 0 32px 32px;
+    padding: 28px 0 20px;
+  }
+
+  .tn-segment {
+    max-width: 420px;
+  }
+
+  .tn-chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin: 0;
+    padding: 2px 0 10px;
+  }
+
+  .tn-card__name {
+    font-size: 15.5px;
+  }
+
+  .tn-card__desc {
+    font-size: 13px;
+  }
+
+  .tn-card__foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tn-add {
+    padding: 0 18px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tn-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Sin stock */
+.tn-card.is-out .tn-art {
+  opacity: 0.55;
+}
+
+.tn-out {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}

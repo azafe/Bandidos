@@ -1058,3 +1058,52 @@
   text-decoration: none;
   white-space: nowrap;
 }
+
+/* Tienda online: publicar productos desde el PetShop (TiendaProductoPanel). */
+.tn-admin {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border, #ececf3);
+  display: grid;
+  gap: 12px;
+}
+
+.tn-admin__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tn-admin__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.tn-admin__check input {
+  margin-top: 3px;
+}
+
+.tn-admin__check small {
+  display: block;
+  font-weight: 400;
+  color: var(--color-text-soft, #6b7180);
+}
+
+.tn-admin__nophoto {
+  font-size: 0.75rem;
+  color: var(--color-text-soft, #6b7180);
+}
+
+.tn-admin__pill {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fae8ff;
+  color: #86198f;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

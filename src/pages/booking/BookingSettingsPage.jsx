@@ -95,6 +95,8 @@ export default function BookingSettingsPage() {
   const [settingsMsg, setSettingsMsg] = useState("");
   const [hoursMsg, setHoursMsg] = useState("");
   const [copied, setCopied] = useState(false);
+  const [copiedShop, setCopiedShop] = useState(false);
+  const [savingShop, setSavingShop] = useState(false);
   const [newClosed, setNewClosed] = useState({ date: "", reason: "" });
   const [savedSlug, setSavedSlug] = useState(null);
 
@@ -240,6 +242,25 @@ export default function BookingSettingsPage() {
     if (ok) setTimeout(() => setCopied(false), 2000);
   }
 
+  // La tienda se prende sola, sin tocar el resto de la configuración.
+  async function handleToggleTienda() {
+    setSavingShop(true);
+    try {
+      const config = await saveBookingSettings({ tienda_enabled: !settings.tienda_enabled });
+      setSettings((prev) => ({ ...prev, tienda_enabled: config.settings.tienda_enabled }));
+    } catch (err) {
+      showApiError(err, "No se pudo cambiar la tienda.");
+    } finally {
+      setSavingShop(false);
+    }
+  }
+
+  async function handleCopyShop() {
+    const ok = await copyToClipboard(`${window.location.origin}/tienda/${savedSlug}`);
+    setCopiedShop(ok);
+    if (ok) setTimeout(() => setCopiedShop(false), 2000);
+  }
+
   if (loading) {
     return (
       <div className="page-content">
@@ -322,6 +343,43 @@ export default function BookingSettingsPage() {
             </button>
             <a className="btn-secondary" href={publicUrl} target="_blank" rel="noreferrer">
               Ver mi página
+            </a>
+          </div>
+        )}
+      </section>
+
+      {/* Tienda online: usa el mismo link y el WhatsApp del local. */}
+      <section className={`card booking-status${settings.tienda_enabled ? " is-on" : ""}`}>
+        <div className="booking-status__row">
+          <div>
+            <h2 className="card-title">
+              {settings.tienda_enabled ? "La tienda online está prendida" : "La tienda online está apagada"}
+            </h2>
+            <p className="card-subtitle">
+              {savedSlug
+                ? "Muestra los productos del PetShop que marcás \"Publicar en la tienda\". El pedido te llega por WhatsApp, al número del local que cargás abajo."
+                : "Primero guardá el link de arriba: la tienda usa el mismo."}
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            className={`booking-switch${settings.tienda_enabled ? " is-on" : ""}`}
+            aria-checked={Boolean(settings.tienda_enabled)}
+            aria-label="Prender o apagar la tienda online"
+            disabled={savingShop || !savedSlug}
+            onClick={handleToggleTienda}
+          >
+            <span className="booking-switch__knob" />
+          </button>
+        </div>
+        {settings.tienda_enabled && savedSlug && (
+          <div className="booking-link-actions">
+            <button type="button" className="btn-secondary" onClick={handleCopyShop}>
+              {copiedShop ? "¡Copiado!" : "Copiar link de la tienda"}
+            </button>
+            <a className="btn-secondary" href={`/tienda/${savedSlug}`} target="_blank" rel="noreferrer">
+              Ver la tienda
             </a>
           </div>
         )}

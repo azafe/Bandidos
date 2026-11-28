@@ -629,6 +629,11 @@ export default function PublicBookingPage() {
                   <WhatsAppIcon /> WhatsApp
                 </Button>
               )}
+              {page.tienda_enabled && (
+                <a className="bk-btn bk-btn--secondary" href={`/tienda/${slug}`}>
+                  Tienda
+                </a>
+              )}
               {hours.length > 0 && (
                 <Button
                   variant={showHours ? "dark" : "secondary"}
