@@ -25,3 +25,8 @@ export function getReservation(slug, token) {
 export function cancelReservation(slug, token) {
   return publicRequest(`${base(slug)}/reservations/${encodeURIComponent(token)}/cancel`, { method: "POST" });
 }
+
+// Tienda online del local: productos publicados del PetShop y datos del local.
+export function getTienda(slug) {
+  return publicRequest(`/public/tienda/${encodeURIComponent(slug)}`);
+}

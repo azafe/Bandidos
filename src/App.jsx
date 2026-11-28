@@ -43,6 +43,7 @@ import InversorPage from "./pages/inversores/InversorPage";
 import PresentacionInversorPage from "./pages/inversores/PresentacionInversorPage";
 import PublicBookingPage from "./pages/public/PublicBookingPage";
 import ReservationManagePage from "./pages/public/ReservationManagePage";
+import TiendaPage from "./pages/public/TiendaPage";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
@@ -96,6 +97,8 @@ function App() {
           element={<ProtectedRoute><AdminGuard><PresentacionInversorPage /></AdminGuard></ProtectedRoute>}
         />
         <Route path="/reservar/:slug/turno/:token" element={<ReservationManagePage />} />
+        {/* Tienda Bandidos: pública, pedido por WhatsApp (ver docs/tienda-online.md). */}
+        <Route path="/tienda/:slug" element={<TiendaPage />} />
         <Route
           path="/*"
           element={
