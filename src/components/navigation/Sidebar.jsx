@@ -18,7 +18,7 @@ export default function Sidebar({ isOpen = true, onNavigate }) {
   const showBackofficeLinks = user?.role === "admin" || user?.role === "super_admin";
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushLoading, setPushLoading] = useState(false);
-  const pushSupported = !user?.chofer_id && "serviceWorker" in navigator && "PushManager" in window;
+  const pushSupported = "serviceWorker" in navigator && "PushManager" in window;
 
   useEffect(() => {
     if (!pushSupported) return;

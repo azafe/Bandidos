@@ -22,3 +22,9 @@ export function bandimovilWhatsAppLink(phone, ownerName, petName, tipo) {
   if (!isValidArPhone(phone)) return null;
   return `https://wa.me/${limpiarTelefono(normalizeArPhone(phone))}?text=${encodeURIComponent(buildMensajeBandimovil(ownerName, petName, tipo))}`;
 }
+
+// Enlace de WhatsApp con un texto cualquiera; null si el celular no es válido.
+export function whatsAppLink(phone, text) {
+  if (!isValidArPhone(phone)) return null;
+  return `https://wa.me/${limpiarTelefono(normalizeArPhone(phone))}?text=${encodeURIComponent(text)}`;
+}

@@ -88,3 +88,19 @@ test("un traslado nuevo de la Planilla sale con tramos, horas y chofer", async (
   const solo = tramosNuevos({ tipo: "entrega", direccion: "X", horaEntrega: "17:00" });
   assert.deepEqual(solo.map((t) => [t.tipo, t.hora_programada, t.chofer_id]), [["entrega", "17:00", null]]);
 });
+
+test("mensajes de WhatsApp según el momento del viaje", async () => {
+  const { mensajesCliente, recordatorioCliente } = await import("./bandimoviles.js");
+  const b = mensajesCliente({ tipo: "busqueda", estado: "pendiente", owner_name: "Ana Pérez", pet_name: "Luna" });
+  assert.deepEqual(b.map((m) => m.id), ["camino", "llegue"]);
+  assert.equal(b[0].texto, "Hola Ana! 🐾 Soy del Bandimóvil, ya vamos en camino a buscar a Luna. Llegamos en unos 15 minutos.");
+  assert.deepEqual(mensajesCliente({ tipo: "entrega", estado: "retirado", pet_name: "Toby" }).map((m) => m.id), ["camino", "llegue"]);
+  assert.match(mensajesCliente({ tipo: "entrega", estado: "retirado", pet_name: "Toby" })[0].texto, /^Hola! 🐾 Salimos con Toby/);
+  assert.deepEqual(mensajesCliente({ tipo: "entrega", estado: "entregado" }), []);
+  const viaje = { owner_name: "Ana Pérez", pet_name: "Luna", tramos: [
+    { tipo: "busqueda", fecha_programada: "2026-11-29", hora_programada: "09:30:00", direccion: "San Martín 1450", estado: "pendiente" },
+    { tipo: "entrega", fecha_programada: "2026-11-29", hora_programada: "13:00:00", direccion: "San Martín 1450", estado: "pendiente" },
+  ] };
+  assert.equal(recordatorioCliente(viaje, "2026-11-28"), "Hola Ana! 🐾 Te recordamos que mañana domingo pasamos a buscar a Luna a las 09:30 (San Martín 1450) y te llevamos a Luna de vuelta a las 13:00 (San Martín 1450). ¿Nos confirmás? 🚐");
+  assert.match(recordatorioCliente({ ...viaje, tramos: [viaje.tramos[0]] }, "2026-11-25"), /que el domingo 29\/11 pasamos a buscar a Luna a las 09:30/);
+});
