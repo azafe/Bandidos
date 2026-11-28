@@ -131,7 +131,7 @@ export default function TrasladosRendicionesPage() {
   const pendientesGastos = visible ? data.gastos.filter((g) => !g.revisado).length : 0;
   const pendientesRepartos = visible ? data.viajes.filter((t) => !t.repartido).length : 0;
   return <div className="page-content traslados-resultados rendiciones-page">
-    <header className="rendiciones-heading"><div><span className="rendicion-eyebrow">Bandimóviles · Cuentas del equipo</span><h1>Rendiciones</h1><p>Quién entrega, quién recibe y qué falta confirmar.</p></div><div className="rendiciones-heading__actions"><Link to="/expenses/daily-incomes">Ver Caja →</Link><button className="btn-secondary" type="button" disabled={busy || loading || !validRange} onClick={() => setRefresh((v) => v + 1)}>↻ Actualizar</button></div></header>
+    <header className="rendiciones-heading"><div><span className="rendicion-eyebrow">Bandimóviles · Cuentas del equipo</span><h1>Cuentas con choferes</h1><p>Quién entrega, quién recibe y qué falta confirmar.</p></div><div className="rendiciones-heading__actions"><Link to="/expenses/daily-incomes">Ver Caja →</Link><button className="btn-secondary" type="button" disabled={busy || loading || !validRange} onClick={() => setRefresh((v) => v + 1)}>↻ Actualizar</button></div></header>
     <nav className="rendicion-vistas" aria-label="Tareas de rendiciones">{[
       ["cuentas", "Cuentas por persona", "Consultá quién entrega o recibe.", visible ? people.length : "—"],
       ["preparar", "Preparar rendiciones", "Revisá los conceptos y confirmá.", visible ? data.pendientes.length ? `${data.pendientes.length} por revisar` : "Listo para revisar" : "—"],

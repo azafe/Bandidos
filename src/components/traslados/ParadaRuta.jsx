@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { ESTADOS_TRAMO, SIGUIENTE_ESTADO, faltantesParada } from "../../lib/trasladosRuta";
+import { ESTADOS_TRAMO, faltantesParada } from "../../lib/trasladosRuta";
+import { siguientePaso } from "../../lib/bandimoviles";
 import { mapsLink } from "../../lib/booking/format";
 import { bandimovilWhatsAppLink } from "../../utils/whatsapp";
 
@@ -7,10 +8,11 @@ export default function ParadaRuta({ tramo, numero, destacada, driver, busy, onA
   const busqueda = tramo.tipo === "busqueda";
   const terminada = tramo.estado === "entregado";
   const faltantes = faltantesParada(tramo);
-  const next = SIGUIENTE_ESTADO[tramo.estado];
+  const paso = siguientePaso(tramo, tramo.pet_name);
+  const next = paso?.estado;
   const maps = mapsLink(tramo.direccion?.trim());
   const whatsapp = bandimovilWhatsAppLink(tramo.owner_phone, tramo.owner_name, tramo.pet_name, tramo.tipo);
-  const accion = next === "en_camino" ? "Iniciar viaje" : next === "retirado" ? "Confirmar mascota a bordo" : busqueda ? "Confirmar llegada al local" : "Confirmar entrega al dueño";
+  const accion = paso?.label;
   return <li className={`recorrido-parada${destacada ? " recorrido-parada--next" : ""}${terminada ? " recorrido-parada--done" : ""}`}>
     <div className="recorrido-parada__numero" aria-label={`Parada ${numero}`}>{terminada ? "✓" : numero}</div>
     <article id={`parada-${tramo.id}`} tabIndex={-1} className="recorrido-parada__card" aria-label={`${busqueda ? "Búsqueda" : "Entrega"} de ${tramo.pet_name || "mascota"}`}>
@@ -21,7 +23,7 @@ export default function ParadaRuta({ tramo, numero, destacada, driver, busy, onA
       {destacada && !faltantes.length && <span className="recorrido-proxima">{tramo.estado === "pendiente" ? "Próxima parada de esta ruta" : "Viaje en curso"}</span>}
       <div className="recorrido-parada__info"><p className="recorrido-direccion">{tramo.direccion || "Falta cargar la dirección"}</p><p>{tramo.owner_name || "Dueño sin registrar"}{tramo.owner_phone ? ` · ${tramo.owner_phone}` : " · Sin teléfono"}</p></div>
       {tramo.notas && !terminada && <p className="recorrido-notas">{tramo.notas}</p>}
-      {!terminada && faltantes.length > 0 && <div className="recorrido-faltantes"><strong>Antes de salir: completá {faltantes.join(", ")}.</strong>{driver ? <span>Pedile al administrador que complete los datos del traslado.</span> : <Link to="/agenda">Completar en Agenda →</Link>}</div>}
+      {!terminada && faltantes.length > 0 && <div className="recorrido-faltantes"><strong>Antes de salir: completá {faltantes.join(", ")}.</strong>{driver ? <span>Pedile al administrador que complete los datos del traslado.</span> : <Link to="/traslados">Completar en Hoy →</Link>}</div>}
       {!terminada && <div className="recorrido-parada__actions">
         <div className="recorrido-contacto">
           {maps ? <a href={maps} target="_blank" rel="noopener noreferrer">Abrir Maps →</a> : <span>Maps: falta dirección</span>}
