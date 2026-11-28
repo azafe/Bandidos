@@ -152,3 +152,56 @@ export function tramosNuevos({ tipo = "ambos", direccion = "", horaBusqueda = ""
     notas: "",
   }));
 }
+
+// Mensajes para el cliente según el momento del viaje. Se abren en WhatsApp
+// para revisarlos y enviarlos; nunca se mandan solos.
+const primerNombre = (s) => String(s || "").trim().split(/\s+/)[0] || "";
+const saludo = (owner) => `Hola${primerNombre(owner) ? ` ${primerNombre(owner)}` : ""}! 🐾`;
+
+export function mensajesCliente({ tipo, estado, owner_name, pet_name }) {
+  const pet = String(pet_name || "").trim() || "tu mascota";
+  const hola = saludo(owner_name);
+  if (tipo === "busqueda") {
+    if (estado === "pendiente" || estado === "en_camino") return [
+      { id: "camino", label: "Voy en camino", texto: `${hola} Soy del Bandimóvil, ya vamos en camino a buscar a ${pet}. Llegamos en unos 15 minutos.` },
+      { id: "llegue", label: "Llegué", texto: `${hola} Llegamos a buscar a ${pet}, estamos en la puerta.` },
+    ];
+    if (estado === "retirado") return [
+      { id: "abordo", label: "Ya la tengo", texto: `${hola} ${pet} ya está con nosotros en el Bandimóvil, rumbo a la peluquería. Te avisamos cuando esté lista.` },
+    ];
+    return [];
+  }
+  if (estado === "pendiente" || estado === "en_camino") return [
+    { id: "lista", label: "Está lista", texto: `${hola} ${pet} ya está lista y en un rato sale para tu casa en el Bandimóvil.` },
+  ];
+  if (estado === "retirado") return [
+    { id: "camino", label: "Vamos para allá", texto: `${hola} Salimos con ${pet} para tu casa. Llegamos en unos 15 minutos.` },
+    { id: "llegue", label: "Llegué", texto: `${hola} Llegamos con ${pet}, estamos en la puerta.` },
+  ];
+  return [];
+}
+
+const DIAS_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+function cuandoEs(fecha, hoyISO) {
+  const [y, m, d] = String(fecha).slice(0, 10).split("-").map(Number);
+  const dia = DIAS_SEMANA[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  const [hy, hm, hd] = String(hoyISO).split("-").map(Number);
+  const diff = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(hy, hm - 1, hd)) / 86400000);
+  return diff === 0 ? "hoy" : diff === 1 ? `mañana ${dia}` : `el ${dia} ${d}/${m}`;
+}
+
+// Recordatorio para confirmar el traslado con el cliente (el día anterior).
+export function recordatorioCliente(viaje, hoyISO) {
+  const pet = String(viaje.pet_name || "").trim() || "tu mascota";
+  const partes = viaje.tramos.filter((t) => t.estado !== "cancelado").map((t) => {
+    const cuando = cuandoEs(t.fecha_programada, hoyISO);
+    const hora = hhmm(t.hora_programada);
+    const accion = t.tipo === "busqueda" ? `pasamos a buscar a ${pet}` : `te llevamos a ${pet} de vuelta`;
+    return `${cuando} ${accion}${hora ? ` a las ${hora}` : ""}${t.direccion ? ` (${t.direccion})` : ""}`;
+  });
+  if (!partes.length) return "";
+  const texto = partes.length === 2 && partes[0].split(" ")[0] === partes[1].split(" ")[0]
+    ? `${partes[0]} y ${partes[1].replace(/^(hoy|mañana \S+|el \S+ \S+) /, "")}`
+    : partes.join(", y ");
+  return `${saludo(viaje.owner_name)} Te recordamos que ${texto}. ¿Nos confirmás? 🚐`;
+}

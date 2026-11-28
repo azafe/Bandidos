@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { mapsLink } from "../../../lib/booking/format";
-import { bandimovilWhatsAppLink } from "../../../utils/whatsapp";
-import { NOMBRE_TRAMO, estadoTramo, etiquetaPrecio, faltantes, hhmm, movilSugerido, necesitaCobro, plata, siguientePaso, solicitudDesdeViaje, tramosDelDia, viajeTerminado } from "../../../lib/bandimoviles";
+import { whatsAppLink } from "../../../utils/whatsapp";
+import { todayISO } from "../../../utils/dates";
+import { NOMBRE_TRAMO, mensajesCliente, recordatorioCliente, estadoTramo, etiquetaPrecio, faltantes, hhmm, movilSugerido, necesitaCobro, plata, siguientePaso, solicitudDesdeViaje, tramosDelDia, viajeTerminado } from "../../../lib/bandimoviles";
 import { asignarTramos, avanzarTramo, editarTramo, registrarCobroTraslado, saveTrasladoSolicitud } from "../../../services/trasladosApi";
 import CobroForm from "./CobroForm";
 
@@ -51,7 +52,8 @@ function TramoRow({ viaje, tramo, fecha, catalogs, viajes, busy, run }) {
   const falta = faltantes(tramo);
   const terminado = tramo.estado === "entregado";
   const maps = mapsLink(tramo.direccion?.trim());
-  const wa = bandimovilWhatsAppLink(viaje.owner_phone, viaje.owner_name, viaje.pet_name, tramo.tipo);
+  const mensaje = mensajesCliente({ ...tramo, owner_name: viaje.owner_name, pet_name: viaje.pet_name })[0];
+  const wa = mensaje && whatsAppLink(viaje.owner_phone, mensaje.texto);
   const otroDia = String(tramo.fecha_programada).slice(0, 10) !== fecha;
 
   function asignarChofer(choferId) {
@@ -84,7 +86,7 @@ function TramoRow({ viaje, tramo, fecha, catalogs, viajes, busy, run }) {
           : <Selects tramo={tramo} catalogs={catalogs} disabled={busy} onChofer={asignarChofer} onMovil={asignarMovil} />}
         {!terminado && <div className="bh-tramo__actions">
           {paso && <button type="button" className="bh-btn bh-btn--primary" disabled={busy || falta.length > 0} title={falta.length ? `Falta ${falta.join(", ")}` : undefined} onClick={() => run(() => avanzarTramo(tramo.id, tramo.estado, paso.estado), `${viaje.pet_name}: ${paso.estado === "entregado" ? "listo" : "a bordo"}.`)}>{paso.label}</button>}
-          {wa && <a className="bh-btn" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+          {wa && <a className="bh-btn" href={wa} target="_blank" rel="noopener noreferrer" title={mensaje.texto}>💬 {mensaje.label}</a>}
           <button type="button" className="bh-btn bh-btn--ghost" disabled={busy} onClick={() => setEditando(true)}>Editar</button>
         </div>}
       </>}
@@ -132,6 +134,7 @@ export default function ViajeCard({ viaje, fecha, catalogs, viajes, busy, run })
       </div>
       <Precio viaje={viaje} busy={busy} run={run} />
     </header>
+    {fecha > todayISO() && (() => { const link = whatsAppLink(viaje.owner_phone, recordatorioCliente(viaje, todayISO())); return link && <a className="bh-btn bh-recordar" href={link} target="_blank" rel="noopener noreferrer">💬 Recordar al cliente</a>; })()}
     {viaje.notas && <p className="bh-nota">{viaje.notas}</p>}
     <ul className="bh-tramos">{tramos.map((t) => <TramoRow key={t.id} viaje={viaje} tramo={t} fecha={fecha} catalogs={catalogs} viajes={viajes} busy={busy} run={run} />)}</ul>
     {otros.map((t) => <p key={t.id} className="bh-muted bh-otro">{NOMBRE_TRAMO[t.tipo]} el {fechaCorta(t.fecha_programada)}{t.hora_programada ? ` a las ${hhmm(t.hora_programada)}` : ""} · {estadoTramo(t).texto}</p>)}

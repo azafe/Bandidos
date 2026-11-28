@@ -62,6 +62,43 @@ Así el traslado aparece en «Hoy» y en el celular del chofer listo para salir.
 
 ![Traslado completo desde la Planilla](imagenes/bandimoviles-2/planilla-traslado.png)
 
+## 2.2: avisos por WhatsApp y notificaciones
+
+**WhatsApp al cliente, según el momento.** Los mensajes se abren en WhatsApp ya
+escritos, para revisarlos y enviarlos. No se mandan solos: para eso haría falta la
+API de WhatsApp Business.
+
+- Chofer, botón «Avisar»:
+  - al buscar: «Voy en camino» y «Llegué»;
+  - con la mascota a bordo: «Ya la tengo»;
+  - al llevar: «Está lista», «Vamos para allá» y «Llegué».
+- «Voy en camino» en una búsqueda también marca el tramo «En camino», así el local
+  lo ve en Hoy.
+- En Hoy, cada tramo ofrece el mensaje que corresponde a ese momento.
+- **Recordar al cliente:** en Hoy, viendo un día futuro, cada viaje tiene un botón
+  con el recordatorio listo («Te recordamos que mañana domingo pasamos a buscar a
+  Simba a las 09:30… ¿Nos confirmás?»).
+
+**Notificaciones push.**
+
+- Al chofer, cuando le asignan un viaje, le cambian la hora, el día o la dirección,
+  o le sacan un viaje (también si se cancela el turno). Solo para viajes de hoy en
+  adelante. Los dos tramos del mismo viaje van en un solo aviso. Tocar la
+  notificación abre Mis traslados.
+- Al local, cuando un chofer registra un cobro: «💵 Jorge cobró $10.000 · Traslado
+  de Toby · Transferencia».
+- Los cambios de estado que hace el propio chofer no generan avisos.
+- Los avisos se envían solo si la operación se guardó; si falla, no se envía nada.
+- El chofer activa las notificaciones desde Mis traslados («🔔 Activá los avisos»)
+  o desde el menú. Las cuentas de chofer siguen sin recibir los avisos generales de
+  Agenda.
+- Requiere las variables VAPID del backend, las mismas que ya usan los avisos de
+  Agenda y del chat.
+
+![Avisar al cliente desde el celular del chofer](imagenes/bandimoviles-2/chofer-aviso.png)
+
+![Recordar al cliente el día anterior](imagenes/bandimoviles-2/recordar.png)
+
 ## Backend (`azafe/Bandidos-backend`)
 
 No requiere migraciones.
