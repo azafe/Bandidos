@@ -69,3 +69,11 @@
     opacity: 1;
   }
 }
+
+.loading-logo--generic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  font-size: 72px;
+}

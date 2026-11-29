@@ -167,7 +167,7 @@ export default function ChatPage(){
   const inbox=useChatInbox();
   const [selected,setSelected]=useState(null),[newChat,setNewChat]=useState(false),[filter,setFilter]=useState('');
   const active=inbox.items.find(c=>c.id===selected);
-  return <div className="page-content team-chat"><header className="page-header"><div><h1 className="page-title">Chat del equipo</h1><p className="page-subtitle">Conversaciones privadas y grupos de Bandidos.</p></div><button className="btn-primary" onClick={()=>setNewChat(true)}>Nueva conversación</button></header>
+  return <div className="page-content team-chat"><header className="page-header"><div><h1 className="page-title">Chat del equipo</h1><p className="page-subtitle">Conversaciones privadas y grupos del equipo.</p></div><button className="btn-primary" onClick={()=>setNewChat(true)}>Nueva conversación</button></header>
     <div className={`chat-layout ${selected?'chat-has-selection':''}`}>
       <aside className="card chat-inbox"><label className="chat-search"><input aria-label="Buscar conversación" placeholder="Buscar conversación…" value={filter} onChange={e=>setFilter(e.target.value)}/></label>
         {inbox.loading && <p role="status">Cargando chats…</p>}{inbox.error && <p className="chat-error" role="alert">{inbox.error} <button className="chat-inline" onClick={inbox.refresh}>Reintentar</button></p>}

@@ -2,11 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import TramosCompactFields from "../traslados/TramosCompactFields";
 import TrasladoFields from "./TrasladoFields";
 import "../../styles/nuevo-turno.css";
+import { useAuth } from "../../context/AuthContext";
+import { isModuleEnabled } from "../../lib/modules";
 
 const durations = { 15: "15 min", 30: "30 min", 45: "45 min", 60: "1 h", 90: "1 h 30", 120: "2 h", 150: "2 h 30" };
 const dateLabel = (value) => value?.split("-").reverse().join("/") || "Sin fecha";
 
 export default function NuevoTurnoForm({ form, onPatch, pets, petsLoading, petsError, onRetryPets, onPetSelect, isNewPet, onNewPet, fieldErrors, error, onValidate, onSave, onCancel, saving, tramos, onTramosChange, duration, timeHandlers, endTime, serviceTypes, paymentMethods }) {
+  const { user } = useAuth();
+  const trasladosOn = isModuleEnabled(user, "traslados");
   const [step, setStep] = useState(0);
   const [transferStarted, setTransferStarted] = useState(false);
   const [openPets, setOpenPets] = useState(false);
@@ -89,7 +93,7 @@ export default function NuevoTurnoForm({ form, onPatch, pets, petsLoading, petsE
               {fieldError("duration")}{endTime && <p className="nuevo-turno-helper">Finaliza a las {endTime}</p>}
             </div>
           </section>
-          <div className="nuevo-turno-transfer"><label className="nuevo-turno-check nuevo-turno-check--main"><input type="checkbox" checked={form.traslado} onChange={(e) => onPatch({ traslado: e.target.checked })} /><span>Agregar traslado</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 10 2-5h10l2 5M4 10h16v8H4zM7 18v2m10-2v2M7 14h1m8 0h1" /></svg></label><p className="nuevo-turno-helper">Búsqueda, entrega o ida y vuelta.</p></div>
+          {trasladosOn && <div className="nuevo-turno-transfer"><label className="nuevo-turno-check nuevo-turno-check--main"><input type="checkbox" checked={form.traslado} onChange={(e) => onPatch({ traslado: e.target.checked })} /><span>Agregar traslado</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 10 2-5h10l2 5M4 10h16v8H4zM7 18v2m10-2v2M7 14h1m8 0h1" /></svg></label><p className="nuevo-turno-helper">Búsqueda, entrega o ida y vuelta.</p></div>}
           {form.traslado && <p className="nuevo-turno-info">En el siguiente paso completás el traslado.</p>}
           <details className="nuevo-turno-disclosure nuevo-turno-extras" open={extrasOpen} onToggle={(e) => setExtrasOpen(e.currentTarget.open)}><summary><span><strong>Servicio, seña y notas</strong><small>Opcional · podés completarlos después</small></span><span className="nuevo-turno-chevron" aria-hidden="true">⌄</span></summary><div className="nuevo-turno-disclosure__body">
             <label className="form-field"><span>Servicio</span><select aria-label="Servicio" value={form.service_type_id} onChange={(e) => { const st = serviceTypes.find((s) => String(s.id) === e.target.value); onPatch({ service_type_id: e.target.value, base_price: st?.default_price ?? "", final_price: st?.default_price ? String(st.default_price) : "" }); }}><option value="">Sin especificar</option>{serviceTypes.map((s) => <option value={s.id} key={s.id}>{s.name}</option>)}</select></label>

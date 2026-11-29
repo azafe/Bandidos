@@ -5,6 +5,7 @@ import { buildDashboardMetrics } from "../../lib/dashboardMetrics";
 import { apiRequest } from "../../services/apiClient";
 import { toISO, addMonthsISO, monthBoundsISO } from "../../utils/dates";
 import "../../styles/asistente-ia.css";
+import { useAuth } from "../../context/AuthContext";
 
 // --- Helpers de fecha ---
 function getMonthRange(offset = 0) {
@@ -51,7 +52,8 @@ function buildSystemPrompt(
   serviceTypes,
   customers,
   products,
-  futureAgenda
+  futureAgenda,
+  negocio
 ) {
   const { kpis, series, range } = metrics;
   const todayStr = toISO(today);
@@ -197,7 +199,7 @@ COMPARATIVA CON MES ANTERIOR:
 - Ticket promedio: ${fmtDelta(deltas.avgTicket)}`
     : "\nComparativa con mes anterior: no disponible";
 
-  return `Sos el asistente de Bandidos Peluquería Canina. Ayudás al dueño/a a entender y gestionar el negocio con datos reales. Respondé en español argentino, de manera concisa y directa. Usá los números reales. Si te preguntan algo que no está en los datos, decilo claramente sin inventar. MUY IMPORTANTE: no uses Markdown en tus respuestas — nada de asteriscos, guiones para listas, almohadillas ni ningún otro símbolo de formato. Escribí en texto plano, usá números para listas (1. 2. 3.) y saltos de línea para separar ideas.
+  return `Sos el asistente de ${negocio}, una peluquería canina. Ayudás al dueño/a a entender y gestionar el negocio con datos reales. Respondé en español argentino, de manera concisa y directa. Usá los números reales. Si te preguntan algo que no está en los datos, decilo claramente sin inventar. MUY IMPORTANTE: no uses Markdown en tus respuestas — nada de asteriscos, guiones para listas, almohadillas ni ningún otro símbolo de formato. Escribí en texto plano, usá números para listas (1. 2. 3.) y saltos de línea para separar ideas.
 
 === DATOS DEL NEGOCIO ===
 Período activo: ${range.label} (${range.from} al ${range.to})
@@ -288,6 +290,8 @@ function IconSend() {
 
 // --- Componente principal ---
 export default function AsistenteIA() {
+  const { user } = useAuth();
+  const negocio = user?.tenant_name || "la peluquería";
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -403,12 +407,13 @@ export default function AsistenteIA() {
             normalize(serviceTypesRaw),
             normalize(customersRaw),
             normalize(productsRaw),
-            normalize(futureAgendaRaw)
+            normalize(futureAgendaRaw),
+            negocio
           )
         );
       } catch {
         const fallback =
-          "Sos el asistente de Bandidos Peluquería Canina. Los datos del negocio no pudieron cargarse. Respondé en español argentino e informá al usuario que los datos no están disponibles en este momento.";
+          `Sos el asistente de ${negocio}, una peluquería canina. Los datos del negocio no pudieron cargarse. Respondé en español argentino e informá al usuario que los datos no están disponibles en este momento.`;
         setSystemPrompt(fallback);
         setContextError("No pude cargar los datos del negocio.");
       } finally {
@@ -417,7 +422,7 @@ export default function AsistenteIA() {
     }
 
     loadContext();
-  }, [isOpen, systemPrompt, isLoadingContext]);
+  }, [isOpen, systemPrompt, isLoadingContext, negocio]);
 
   async function sendMessage(text) {
     const trimmed = text.trim();
@@ -493,7 +498,7 @@ export default function AsistenteIA() {
                 <IconPaw />
               </div>
               <div>
-                <div className="ai-panel__title">Asistente Bandidos</div>
+                <div className="ai-panel__title">Asistente {negocio}</div>
                 <div className="ai-panel__subtitle">
                   {isLoadingContext
                     ? "Cargando datos del negocio..."
@@ -532,7 +537,7 @@ export default function AsistenteIA() {
                   <div className="ai-welcome__icon">
                     <IconPaw size={30} />
                   </div>
-                  <h3 className="ai-welcome__heading">Asistente Bandidos</h3>
+                  <h3 className="ai-welcome__heading">Asistente {negocio}</h3>
                   <p className="ai-welcome__text">
                     Tengo acceso completo a los datos del negocio en tiempo real. ¿En qué te ayudo?
                   </p>

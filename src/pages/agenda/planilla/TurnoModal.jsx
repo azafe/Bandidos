@@ -7,12 +7,16 @@ import { tramosNuevos } from "../../../lib/bandimoviles";
 import { useApiResource } from "../../../hooks/useApiResource";
 import { formatoPlata, hora, montoDe } from "../../../lib/planilla";
 import { normalizarId } from "../../../lib/cierreDia";
+import { useAuth } from "../../../context/AuthContext";
+import { isModuleEnabled } from "../../../lib/modules";
 
 const MONTOS_TRASLADO = [5000, 8000, 10000, 15000];
 
-// Agendar un turno (o editarlo): bandido, hora, servicio, traslado y seña.
+// Agendar un turno (o editarlo): mascota, hora, servicio, traslado y seña.
 // «servicios» es el catálogo completo (para nombre, precio y duración); «opciones», los que se ofrecen.
 export default function TurnoModal({ fecha, time, mascota, nuevoNombre, turno, conTraslado, servicios, opciones = servicios, medios, onClose, onSaved }) {
+  const { user } = useAuth();
+  const trasladosOn = isModuleEnabled(user, "traslados");
   const precioDe = (id) => montoDe(servicios.find((s) => String(s.id) === String(id))?.default_price) || 0;
   const editando = !!turno;
   const esNuevo = !editando && !mascota;
@@ -23,7 +27,7 @@ export default function TurnoModal({ fecha, time, mascota, nuevoNombre, turno, c
     celular: "",
     hora: hora(turno?.time || time || "09:00"),
     servicio: turno?.service_type_id ? String(turno.service_type_id) : "",
-    tras: turno ? (turno.traslado ? "si" : "no") : conTraslado ? "si" : "no",
+    tras: turno ? (turno.traslado ? "si" : "no") : conTraslado && trasladosOn ? "si" : "no",
     direccion: turno?.traslado_direccion || mascota?.address || "",
     trasMonto: turno?.traslado_amount ? String(Math.round(Number(turno.traslado_amount))) : "",
     trasSinCargo: !!turno?.traslado_bonificado,
@@ -135,7 +139,7 @@ export default function TurnoModal({ fecha, time, mascota, nuevoNombre, turno, c
     }
   }
 
-  const titulo = esNuevo ? "Bandido nuevo" : <>{f.nombre} <span>({f.dueno || "sin dueño"})</span></>;
+  const titulo = esNuevo ? "Mascota nueva" : <>{f.nombre} <span>({f.dueno || "sin dueño"})</span></>;
   const subtitulo = esNuevo ? "Completá los datos una sola vez: la próxima aparece en la lista." : [f.raza, mascota?.owner_phone].filter(Boolean).join(" · ");
 
   return (
@@ -143,7 +147,7 @@ export default function TurnoModal({ fecha, time, mascota, nuevoNombre, turno, c
       <form onSubmit={guardar} noValidate style={{ display: "grid", gap: 16 }}>
         {aviso && <p className="pl-tag note" style={{ margin: 0 }}>⚠ {aviso}</p>}
         {esNuevo && (
-          <div className="pl-group"><span className="pl-label">Bandido</span>
+          <div className="pl-group"><span className="pl-label">Mascota</span>
             <div className="pl-grid">
               <label>Nombre<input value={f.nombre} onChange={(e) => set({ nombre: e.target.value })} autoComplete="off" /></label>
               <label>Raza<input value={f.raza} onChange={(e) => set({ raza: e.target.value })} placeholder="caniche, mestizo…" autoComplete="off" data-autofocus /></label>
@@ -162,7 +166,7 @@ export default function TurnoModal({ fecha, time, mascota, nuevoNombre, turno, c
         <div className="pl-grid">
           <label>Precio del servicio<input value={f.precio ? formatoPlata(f.precio) : ""} onChange={(e) => set({ precio: String(montoDe(e.target.value) || ""), precioTocado: true })} inputMode="numeric" placeholder="$ (opcional)" autoComplete="off" /></label>
         </div>
-        <div className="pl-group"><span className="pl-label">2 · ¿Va con traslado?</span>
+        {trasladosOn && <div className="pl-group"><span className="pl-label">2 · ¿Va con traslado?</span>
           <Opciones opciones={[{ value: "no", label: "No" }, { value: "si", label: "Sí" }]} valor={f.tras} onChange={(v) => set({ tras: v })} etiqueta="Traslado" />
           {editando && turno.traslado && f.tras === "si" && <p className="pl-help">Chofer, móvil y tramos se editan en Bandimóviles.</p>}
           {f.tras === "si" && (
@@ -182,8 +186,8 @@ export default function TurnoModal({ fecha, time, mascota, nuevoNombre, turno, c
               </>}
             </div>
           )}
-        </div>
-        <div className="pl-group"><span className="pl-label">3 · ¿Dejó seña?</span>
+        </div>}
+        <div className="pl-group"><span className="pl-label">{trasladosOn ? 3 : 2} · ¿Dejó seña?</span>
           <Opciones opciones={[{ value: "no", label: "No" }, { value: "si", label: "Sí" }]} valor={f.sena} onChange={(v) => set({ sena: v })} etiqueta="Seña" />
           {f.sena === "si" && (
             <div className="pl-grid">

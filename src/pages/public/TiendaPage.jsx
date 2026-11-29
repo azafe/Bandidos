@@ -452,7 +452,7 @@ export default function TiendaPage() {
           Los precios pueden cambiar sin aviso y se confirman por WhatsApp junto con el stock. Las fotos son ilustrativas.
         </p>
         <p className="bk-powered">
-          Tienda con <strong>Bandidos</strong>
+          Tienda con <strong>PeluCan</strong>
         </p>
       </main>
 

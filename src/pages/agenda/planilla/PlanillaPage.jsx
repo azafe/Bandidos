@@ -19,6 +19,8 @@ import QuienModal from "./QuienModal";
 import ServiciosModal from "./ServiciosModal";
 import { resumenCierre } from "../../../lib/cierreDia";
 import "../../../styles/planilla.css";
+import { useAuth } from "../../../context/AuthContext";
+import { isModuleEnabled } from "../../../lib/modules";
 
 const ESTADO_TAG = { cancelled: "Canceló", no_show: "No vino" };
 const esFecha = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || "");
@@ -38,7 +40,7 @@ function RenglonLibre({ time, mascotas, textoInicial = "", enfocar = false, onEl
       <input
         ref={ref}
         value={texto}
-        placeholder="libre · escribí el nombre del bandido"
+        placeholder="libre · escribí el nombre de la mascota"
         aria-label={`Agendar a las ${time}`}
         role="combobox"
         aria-expanded={abierto && opciones.length > 0}
@@ -60,7 +62,7 @@ function RenglonLibre({ time, mascotas, textoInicial = "", enfocar = false, onEl
           {opciones.map((o, i) => (
             <li key={o.m ? o.m.id : "nuevo"} role="option" aria-selected={i === activo} className={i === activo ? "is-active" : ""} onMouseDown={(e) => e.preventDefault()} onClick={() => elegir(o)}>
               {o.m ? <><strong>{o.m.name}</strong> ({o.m.owner_name || "sin dueño"})<small>{[o.m.breed, o.m.behavior && `⚠ ${o.m.behavior}`].filter(Boolean).join(" · ")}</small></>
-                : <><strong>+ {o.nuevo}</strong> es un bandido nuevo<small>Cargá raza y dueño una sola vez</small></>}
+                : <><strong>+ {o.nuevo}</strong> es una mascota nueva<small>Cargá raza y dueño una sola vez</small></>}
             </li>
           ))}
         </ul>
@@ -70,6 +72,8 @@ function RenglonLibre({ time, mascotas, textoInicial = "", enfocar = false, onEl
 }
 
 export default function PlanillaPage() {
+  const { user } = useAuth();
+  const trasladosOn = isModuleEnabled(user, "traslados");
   const [params, setParams] = useSearchParams();
   const hoy = todayISO();
   const fecha = esFecha(params.get("date")) ? params.get("date") : hoy;
@@ -313,7 +317,7 @@ export default function PlanillaPage() {
           <div className="pl-stats">
             <div><strong>{activos.length}</strong><span>perros</span></div>
             <div className="is-free"><strong>{libres.length}</strong><span>lugares libres</span></div>
-            <div><strong>{formatoPlata(totalTraslados)}</strong><span>traslados</span></div>
+            {trasladosOn && <div><strong>{formatoPlata(totalTraslados)}</strong><span>traslados</span></div>}
             <div><strong>{formatoPlata(totalTerminados)}</strong><span>terminados</span></div>
           </div>
         </div>

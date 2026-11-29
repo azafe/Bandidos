@@ -149,3 +149,13 @@ nav.sidebar__nav::-webkit-scrollbar-thumb {
 .sidebar__push-toggle--on:hover {
   background: rgba(34, 197, 94, 0.25);
 }
+
+/* Local sin logo propio: huellita en vez del logo de otro local. */
+.sidebar__logo-img--generic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 2rem;
+}

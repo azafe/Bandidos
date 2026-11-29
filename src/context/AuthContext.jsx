@@ -9,6 +9,7 @@ import {
   setSuspendedHandler,
 } from "../services/apiClient";
 import { disableLocalPush } from "../services/pushNotifications";
+import { rememberBrand } from "../lib/brand";
 
 const AuthContext = createContext(null);
 
@@ -22,6 +23,10 @@ export function AuthProvider({ children }) {
     setUser(null);
     setStoredToken(null);
   }, []);
+
+  useEffect(() => {
+    rememberBrand(user);
+  }, [user]);
 
   useEffect(() => {
     // Un dispositivo compartido puede conservar una suscripción del panel.

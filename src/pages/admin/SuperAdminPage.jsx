@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../context/AuthContext";
 import Modal from "../../components/ui/Modal";
 import { showApiError } from "../../utils/errorDialog";
+import { MODULES, NEW_TENANT_MODULES } from "../../lib/modules";
 import {
   getTenants,
   createTenant,
@@ -9,21 +10,8 @@ import {
   createTenantAdmin,
 } from "../../services/superAdminApi";
 
-const MODULES = [
-  { id: "dashboard", label: "Dashboard" },
-  { id: "agenda", label: "Agenda" },
-  { id: "services", label: "Servicios" },
-  { id: "customers", label: "Clientes" },
-  { id: "pets", label: "Mascotas" },
-  { id: "expenses", label: "Gastos (Diarios y Fijos)" },
-  { id: "employees", label: "Estilistas" },
-  { id: "suppliers", label: "Proveedores" },
-  { id: "catalog", label: "Catálogos" },
-  { id: "petshop", label: "PetShop" },
-  { id: "comunicaciones", label: "Comunicaciones" },
-];
-
-const DEFAULT_MODULES = MODULES.reduce((acc, m) => ({ ...acc, [m.id]: true }), {});
+// Un local sin dato tiene todo prendido (ver isModuleEnabled).
+const ALL_MODULES_ON = MODULES.reduce((acc, m) => ({ ...acc, [m.id]: true }), {});
 
 const EMPTY_TENANT_FORM = { 
   name: "", 
@@ -31,7 +19,7 @@ const EMPTY_TENANT_FORM = {
   primary_color: "#d948ef", 
   secondary_color: "#ff4fa8", 
   plan: "basic",
-  enabled_modules: DEFAULT_MODULES
+  enabled_modules: NEW_TENANT_MODULES
 };
 const EMPTY_ADMIN_FORM  = { email: "", password: "" };
 
@@ -91,7 +79,8 @@ export default function SuperAdminPage() {
         ...prev,
         enabled_modules: {
           ...prev.enabled_modules,
-          [modId]: !prev.enabled_modules?.[modId]
+          // Sin dato cuenta como prendido: el clic lo apaga.
+          [modId]: prev.enabled_modules?.[modId] === false
         }
       }));
     } else {
@@ -99,7 +88,8 @@ export default function SuperAdminPage() {
         ...prev,
         enabled_modules: {
           ...prev.enabled_modules,
-          [modId]: !prev.enabled_modules?.[modId]
+          // Sin dato cuenta como prendido: el clic lo apaga.
+          [modId]: prev.enabled_modules?.[modId] === false
         }
       }));
     }
@@ -135,7 +125,7 @@ export default function SuperAdminPage() {
       primary_color:   tenant.primary_color   || "#d948ef",
       secondary_color: tenant.secondary_color || "#ff4fa8",
       plan:            tenant.plan            || "basic",
-      enabled_modules: tenant.enabled_modules || DEFAULT_MODULES,
+      enabled_modules: tenant.enabled_modules || ALL_MODULES_ON,
     });
   }
 

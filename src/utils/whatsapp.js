@@ -6,11 +6,15 @@ export const limpiarTelefono = (tel) => {
   return limpio.startsWith("549") ? limpio : `549${limpio}`;
 };
 
-export const buildMensajeTurno = (ownerName, petName, dias) =>
-  `Hola ${ownerName.split(" ")[0]}! 🐾 Hace ${dias} días que ${petName} no visita Bandidos Peluquería. ¿Querés reservar un turno? Escribinos y coordinamos! 😊`;
+// `negocio` es el nombre del local (user.tenant_name): los mensajes los
+// mandan locales distintos, cada uno con su nombre.
+const nombreNegocio = (negocio) => String(negocio || "").trim() || "la peluquería";
 
-export const buildMensajeCumpleanos = (ownerName, petName, edad) =>
-  `Hola ${ownerName.split(" ")[0]}! 🎂 Hoy ${petName} ${edad ? `cumple ${edad} años` : "está de cumpleaños"} y desde Bandidos Peluquería queremos felicitarlos! 🐾 Como regalo de cumpleaños te ofrecemos un descuento especial en su próximo baño. ¡Escribinos para coordinar! 🎉`;
+export const buildMensajeTurno = (ownerName, petName, dias, negocio) =>
+  `Hola ${ownerName.split(" ")[0]}! 🐾 Hace ${dias} días que ${petName} no visita ${nombreNegocio(negocio)}. ¿Querés reservar un turno? Escribinos y coordinamos! 😊`;
+
+export const buildMensajeCumpleanos = (ownerName, petName, edad, negocio) =>
+  `Hola ${ownerName.split(" ")[0]}! 🎂 Hoy ${petName} ${edad ? `cumple ${edad} años` : "está de cumpleaños"} y desde ${nombreNegocio(negocio)} queremos felicitarlos! 🐾 Como regalo de cumpleaños te ofrecemos un descuento especial en su próximo baño. ¡Escribinos para coordinar! 🎉`;
 
 export function buildMensajeBandimovil(ownerName, petName, tipo) {
   const nombre = String(ownerName || "").trim().split(/\s+/)[0];

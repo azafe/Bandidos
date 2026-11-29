@@ -48,6 +48,8 @@ import {
 import "../../styles/agenda.css";
 import "../../styles/booking.css";
 import { showApiError } from "../../utils/errorDialog";
+import { useAuth } from "../../context/AuthContext";
+import { isModuleEnabled } from "../../lib/modules";
 
 const STATUS_OPTIONS = [
   { value: "reserved", label: "Reservado" },
@@ -360,6 +362,8 @@ function getServiceName(turno, serviceTypes) {
 }
 
 export default function AgendaPage() {
+  const { user } = useAuth();
+  const trasladosOn = isModuleEnabled(user, "traslados");
   const [selectedDate, setSelectedDate] = useState(todayISO());
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({
@@ -1147,7 +1151,7 @@ export default function AgendaPage() {
       }
     }
     if (shouldValidate("pet_name") && !form.pet_name.trim()) {
-      errors.pet_name = "Ingresá el nombre del bandido.";
+      errors.pet_name = "Ingresá el nombre de la mascota.";
     }
     if (isNewPet && shouldValidate("owner_name") && !form.owner_name.trim()) {
       errors.owner_name = "Ingresá el nombre del dueño.";
@@ -2659,7 +2663,7 @@ export default function AgendaPage() {
                     ← Buscar cliente existente
                   </button>
                   <label className={`form-field${fieldErrors.pet_name ? " form-field--error" : ""}`}>
-                    <span>Nombre del bandido *</span>
+                    <span>Nombre de la mascota *</span>
                     <input
                       type="text"
                       id="agenda-pet"
@@ -2854,10 +2858,12 @@ export default function AgendaPage() {
                       });
                     }}
                   >
-                    + ¿Es un nuevo bandido? Registrarlo aquí
+                    + ¿Es una mascota nueva? Registrarla aquí
                   </button>
                 </>
               )}
+{trasladosOn && (
+              <>
               <div className="agenda-form__group-label">Traslado</div>
               <label className="form-field agenda-traslado-toggle">
                 <input
@@ -2876,6 +2882,8 @@ export default function AgendaPage() {
                 />
                 <span>¿Necesita traslado?</span>
               </label>
+              </>
+              )}
               {form.traslado && (
                 <>
                   {(!isEditing || !selectedTurno?.traslado) ? (
