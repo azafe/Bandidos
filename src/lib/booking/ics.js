@@ -16,7 +16,7 @@ export function buildIcs({ uid, title, description, location, date, time, durati
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Bandidos//Reservas//ES",
+    "PRODID:-//PeluCan//Reservas//ES",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",

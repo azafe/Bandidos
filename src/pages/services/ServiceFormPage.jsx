@@ -261,7 +261,7 @@ export default function ServiceFormPage() {
         alert("✅ Servicio actualizado correctamente.");
       } else {
         await apiRequest("/v2/services", { method: "POST", body: payload });
-        alert("✅ Servicio guardado correctamente en Bandidos.");
+        alert("✅ Servicio guardado correctamente.");
       }
       navigate("/services");
     } catch (err) {

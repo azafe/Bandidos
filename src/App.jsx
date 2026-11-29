@@ -48,6 +48,7 @@ import TiendaPage from "./pages/public/TiendaPage";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import { isModuleEnabled } from "./lib/modules";
 import ThemeApplier from "./components/ui/ThemeApplier";
 import ErrorDialog from "./components/ui/ErrorDialog";
 
@@ -79,6 +80,15 @@ function AdminGuard({ children }) {
   return children;
 }
 
+// Pantalla de un módulo apagado para este local: vuelve al inicio.
+function ModuleGuard({ module, children }) {
+  const { user } = useAuth();
+  if (!isModuleEnabled(user, module)) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+}
+
 function App() {
   return (
     <AuthProvider>
@@ -95,10 +105,10 @@ function App() {
         {/* Modo inversor: a pantalla completa, sin el menú de la app. */}
         <Route
           path="/presentacion/inversores/:id"
-          element={<ProtectedRoute><AdminGuard><PresentacionInversorPage /></AdminGuard></ProtectedRoute>}
+          element={<ProtectedRoute><ModuleGuard module="inversores"><AdminGuard><PresentacionInversorPage /></AdminGuard></ModuleGuard></ProtectedRoute>}
         />
         <Route path="/reservar/:slug/turno/:token" element={<ReservationManagePage />} />
-        {/* Tienda Bandidos: pública, pedido por WhatsApp (ver docs/tienda-online.md). */}
+        {/* Tienda online del local: pública, pedido por WhatsApp (ver docs/tienda-online.md). */}
         <Route path="/tienda/:slug" element={<TiendaPage />} />
         <Route
           path="/*"
@@ -117,7 +127,7 @@ function App() {
                       intercambiar los elementos de estas dos rutas (ver docs/planilla-del-dia.md). */}
                   <Route path="/agenda" element={<PlanillaPage />} />
                   <Route path="/agenda/clasica" element={<AgendaPage />} />
-                  <Route path="/traslados" element={<BandimovilesLayout />}>
+                  <Route path="/traslados" element={<ModuleGuard module="traslados"><BandimovilesLayout /></ModuleGuard>}>
                     <Route index element={<BandimovilesIndex />} />
                     <Route path="dia" element={<BandimovilesRutas />} />
                     <Route path="resultados" element={<AdminGuard><TrasladosResultadosPage /></AdminGuard>} />
@@ -125,9 +135,9 @@ function App() {
                     <Route path="configuracion" element={<AdminGuard><TrasladosSettingsPage /></AdminGuard>} />
                   </Route>
                   <Route path="/reservas-online" element={<AdminGuard><BookingSettingsPage /></AdminGuard>} />
-                  <Route path="/nueva-sucursal" element={<AdminGuard><NuevaSucursalPage /></AdminGuard>} />
-                  <Route path="/inversores" element={<AdminGuard><InversoresPage /></AdminGuard>} />
-                  <Route path="/inversores/:id" element={<AdminGuard><InversorPage /></AdminGuard>} />
+                  <Route path="/nueva-sucursal" element={<ModuleGuard module="inversores"><AdminGuard><NuevaSucursalPage /></AdminGuard></ModuleGuard>} />
+                  <Route path="/inversores" element={<ModuleGuard module="inversores"><AdminGuard><InversoresPage /></AdminGuard></ModuleGuard>} />
+                  <Route path="/inversores/:id" element={<ModuleGuard module="inversores"><AdminGuard><InversorPage /></AdminGuard></ModuleGuard>} />
                   <Route path="/customers" element={<CustomersPage />} />
                   <Route path="/pets" element={<PetsPage />} />
                   <Route path="/pets/:id" element={<PetDetailPage />} />
@@ -136,8 +146,8 @@ function App() {
                   <Route path="/expenses/fixed" element={<StaffGuard><FixedExpensesPage /></StaffGuard>} />
                   <Route path="/employees" element={<StaffGuard><EmployeesPage /></StaffGuard>} />
                   <Route path="/employees/:id" element={<StaffGuard><EmployeeDetailPage /></StaffGuard>} />
-                  <Route path="/suppliers" element={<StaffGuard><SuppliersPage /></StaffGuard>} />
-                  <Route path="/suppliers/:id" element={<StaffGuard><SupplierDetailPage /></StaffGuard>} />
+                  <Route path="/suppliers" element={<ModuleGuard module="suppliers"><StaffGuard><SuppliersPage /></StaffGuard></ModuleGuard>} />
+                  <Route path="/suppliers/:id" element={<ModuleGuard module="suppliers"><StaffGuard><SupplierDetailPage /></StaffGuard></ModuleGuard>} />
                   <Route
                     path="/catalog/service-types"
                     element={<ServiceTypesPage />}
@@ -152,10 +162,10 @@ function App() {
                   />
                   <Route path="/admin/users" element={<UsersPage />} />
                   <Route path="/admin/super" element={<SuperAdminPage />} />
-                  <Route path="/petshop" element={<PetShopPage />} />
-                  <Route path="/petshop/stock" element={<PetshopStockPage />} />
-                  <Route path="/petshop/pedidos" element={<TiendaPedidosPage />} />
-                  <Route path="/comunicaciones" element={<ComunicacionesPage />} />
+                  <Route path="/petshop" element={<ModuleGuard module="petshop"><PetShopPage /></ModuleGuard>} />
+                  <Route path="/petshop/stock" element={<ModuleGuard module="petshop"><PetshopStockPage /></ModuleGuard>} />
+                  <Route path="/petshop/pedidos" element={<ModuleGuard module="petshop"><TiendaPedidosPage /></ModuleGuard>} />
+                  <Route path="/comunicaciones" element={<ModuleGuard module="comunicaciones"><ComunicacionesPage /></ModuleGuard>} />
                   <Route path="/recordatorios" element={<Navigate to="/comunicaciones" replace />} />
                 </Routes>
               </MainLayout>

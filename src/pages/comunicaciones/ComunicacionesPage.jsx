@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../../services/apiClient";
 import { useApiResource } from "../../hooks/useApiResource";
 import Modal from "../../components/ui/Modal";
+import { useAuth } from "../../context/AuthContext";
 import {
   limpiarTelefono,
   buildMensajeTurno,
@@ -47,6 +48,7 @@ const formatFecha = (val) => {
 };
 
 export default function ComunicacionesPage() {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState(
     () => localStorage.getItem(TAB_KEY) || "turnos"
   );
@@ -241,7 +243,7 @@ export default function ComunicacionesPage() {
   function abrirModalTurno(turno) {
     const { petName, ownerName, ownerPhone } = getPetInfo(turno);
     setSelected({ type: "turno", turno, petName, ownerName, ownerPhone });
-    setMensajeEdit(buildMensajeTurno(ownerName, petName, turno.dias));
+    setMensajeEdit(buildMensajeTurno(ownerName, petName, turno.dias, user?.tenant_name));
     setCopiadoModal(false);
   }
 
@@ -254,7 +256,7 @@ export default function ComunicacionesPage() {
       ownerPhone: pet.owner_phone || "",
       petId: pet.id,
     });
-    setMensajeEdit(buildMensajeCumpleanos(pet.owner_name || "-", pet.name, edad));
+    setMensajeEdit(buildMensajeCumpleanos(pet.owner_name || "-", pet.name, edad, user?.tenant_name));
     setCopiadoModal(false);
   }
 

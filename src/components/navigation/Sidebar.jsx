@@ -1,7 +1,6 @@
 // src/components/navigation/Sidebar.jsx
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
-import logo from "../../assets/bandidos-logo.jpg";
 import { useAuth } from "../../context/AuthContext";
 import {
   subscribeToPush,
@@ -11,6 +10,8 @@ import {
 import { todayISO } from "../../utils/dates";
 import { useChatInbox } from "../../context/ChatContext";
 import { showApiError } from "../../utils/errorDialog";
+import { isModuleEnabled } from "../../lib/modules";
+import { tenantLogo } from "../../lib/brand";
 
 export default function Sidebar({ isOpen = true, onNavigate }) {
   const { user, logout } = useAuth();
@@ -43,8 +44,8 @@ export default function Sidebar({ isOpen = true, onNavigate }) {
   }
   
   // Branding dinámico
-  const brandName = user?.tenant_name || "Bandidos";
-  const brandLogo = user?.tenant_logo || logo;
+  const brandName = user?.tenant_name || "PeluCan";
+  const brandLogo = tenantLogo(user);
   const brandSubtitle = user?.role === "super_admin" ? "SaaS Admin" : "Peluquería Canina";
 
   const handleNavigate = () => {
@@ -54,21 +55,21 @@ export default function Sidebar({ isOpen = true, onNavigate }) {
   const makeClassName = (isActive) =>
     "sidebar__nav-link" + (isActive ? " sidebar__nav-link--active" : "");
 
-  const isEnabled = (mod) => {
-    if (user?.role === "super_admin") return true;
-    if (!user?.enabled_modules) return true;
-    return user.enabled_modules[mod] !== false;
-  };
+  const isEnabled = (mod) => isModuleEnabled(user, mod);
 
   return (
     <aside className={`sidebar ${isOpen ? "sidebar--open" : ""}`}>
       <div className="sidebar__brand">
         <div className="sidebar__logo-circle">
-          <img
-            src={brandLogo}
-            alt={`${brandName} Logo`}
-            className="sidebar__logo-img"
-          />
+          {brandLogo ? (
+            <img
+              src={brandLogo}
+              alt={`${brandName} Logo`}
+              className="sidebar__logo-img"
+            />
+          ) : (
+            <span className="sidebar__logo-img sidebar__logo-img--generic" role="img" aria-label={brandName}>🐾</span>
+          )}
         </div>
         <div className="sidebar__brand-text">
           <span className="sidebar__brand-title">{brandName}</span>
@@ -87,7 +88,7 @@ export default function Sidebar({ isOpen = true, onNavigate }) {
           {(user?.employee_id || user?.chofer_id) && <NavLink to="/mi-cuenta" className={({ isActive }) => makeClassName(isActive)} onClick={handleNavigate}>Mi cuenta</NavLink>}
           <NavLink to="/chat" className={({ isActive }) => makeClassName(isActive)} onClick={handleNavigate}>Chat del equipo {unread > 0 && <span aria-label={`${unread} mensajes sin leer`}>({unread})</span>}</NavLink>
         </>}
-        {user?.chofer_id && <NavLink to="/traslados/dia" className={({ isActive }) => makeClassName(isActive)} onClick={handleNavigate}>Mis traslados</NavLink>}
+        {user?.chofer_id && isEnabled("traslados") && <NavLink to="/traslados/dia" className={({ isActive }) => makeClassName(isActive)} onClick={handleNavigate}>Mis traslados</NavLink>}
         {user?.role !== "super_admin" && !user?.chofer_id && !user?.employee_id && (
           <>
             {isEnabled("dashboard") && user?.role !== "staff" && (
@@ -101,11 +102,11 @@ export default function Sidebar({ isOpen = true, onNavigate }) {
               </NavLink>
             )}
 
-            {isEnabled("dashboard") && user?.role === "admin" && (
+            {isEnabled("inversores") && user?.role === "admin" && (
               <NavLink to="/nueva-sucursal" className={({ isActive }) => makeClassName(isActive)} onClick={handleNavigate}>Nueva sucursal</NavLink>
             )}
 
-            {isEnabled("dashboard") && user?.role === "admin" && (
+            {isEnabled("inversores") && user?.role === "admin" && (
               <NavLink to="/inversores" className={({ isActive }) => makeClassName(isActive)} onClick={handleNavigate}>Inversores</NavLink>
             )}
 
@@ -119,7 +120,7 @@ export default function Sidebar({ isOpen = true, onNavigate }) {
               </NavLink>
             )}
 
-            {(isEnabled("agenda") || user?.role === "admin") && (
+            {isEnabled("traslados") && (isEnabled("agenda") || user?.role === "admin") && (
               <NavLink to="/traslados" className={({ isActive }) => makeClassName(isActive)} onClick={handleNavigate}>Bandimóviles</NavLink>
             )}
 

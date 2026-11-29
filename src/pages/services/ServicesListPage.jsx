@@ -882,7 +882,7 @@ export default function ServicesListPage() {
             <small>40% de facturación</small>
           </div>
           <div className="services-analytics__kpi services-analytics__kpi--margin">
-            <span>Margen Bandidos</span>
+            <span>Margen del local</span>
             <strong>{formatPrice(bandidosMargin)}</strong>
             <small>60% de facturación</small>
           </div>

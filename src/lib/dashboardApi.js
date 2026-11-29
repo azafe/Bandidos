@@ -31,7 +31,8 @@ export async function fetchDashboardData(range) {
     apiRequest("/v2/expense-categories"),
     apiRequest("/reports/by-groomer", { params }).catch(() => []),
     apiRequest("/v2/petshop/sales", { params }).catch(() => []),
-    params ? apiRequest("/v2/traslado-solicitudes/cobrados", { params }) : Promise.resolve(null),
+    // Un local con Traslados apagado recibe 403: el Inicio sigue sin esos cobros.
+    params ? apiRequest("/v2/traslado-solicitudes/cobrados", { params }).catch(() => null) : Promise.resolve(null),
     // La cuenta propia puede estar pendiente de configuración o despliegue.
     // Su error no debe impedir consultar el resto del Inicio.
     params ? apiRequest("/v2/traslados/resultados", { params }).catch(() => null) : Promise.resolve(null),

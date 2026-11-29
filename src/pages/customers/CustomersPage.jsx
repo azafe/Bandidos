@@ -235,7 +235,7 @@ export default function CustomersPage() {
 
       <div className="card" style={{ marginTop: 18 }}>
         <h2 className="card-title">Listado de clientes</h2>
-        <p className="card-subtitle">Clientes registrados en Bandidos.</p>
+        <p className="card-subtitle">Clientes registrados en el local.</p>
 
         {loading && <div className="card-subtitle">Cargando...</div>}
         {error && (
