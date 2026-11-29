@@ -44,7 +44,7 @@ export default function Sidebar({ isOpen = true, onNavigate }) {
   }
   
   // Branding dinámico
-  const brandName = user?.tenant_name || "PeluCan";
+  const brandName = user?.tenant_name || "Pelucann";
   const brandLogo = tenantLogo(user);
   const brandSubtitle = user?.role === "super_admin" ? "SaaS Admin" : "Peluquería Canina";
 

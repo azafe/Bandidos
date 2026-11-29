@@ -12,9 +12,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'bandidos-logo.jpg'],
       manifest: {
-        name: 'Bandidos · Panel',
-        short_name: 'Bandidos',
-        description: 'Panel de gestión Bandidos',
+        name: 'Pelucann · Panel',
+        short_name: 'Pelucann',
+        description: 'Panel de gestión para peluquerías caninas',
         theme_color: '#c01879',
         background_color: '#111217',
         display: 'standalone',
