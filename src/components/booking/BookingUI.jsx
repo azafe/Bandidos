@@ -148,7 +148,7 @@ export function BottomSheet({ open, onClose, labelledBy, children }) {
 export function PoweredBy() {
   return (
     <p className="bk-powered">
-      Reservas con <strong>PeluCan</strong>
+      Reservas con <strong>Pelucann</strong>
     </p>
   );
 }

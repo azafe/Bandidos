@@ -24,7 +24,7 @@ export function showApiError(err, fallbackMessage) {
 
 export function buildSupportWhatsAppUrl({ message, status }) {
   const lines = [
-    "Hola! Encontré un error en el panel de PeluCan.",
+    "Hola! Encontré un error en el panel de Pelucann.",
     `Mensaje: "${message}"`,
   ];
   if (status) lines.push(`Código: ${status}`);

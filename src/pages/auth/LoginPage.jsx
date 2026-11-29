@@ -63,7 +63,7 @@ export default function LoginPage() {
     }
   }, [user, navigate]);
 
-  const brandName = user?.tenant_name || "PeluCan";
+  const brandName = user?.tenant_name || "Pelucann";
   const brandLogo = user?.tenant_logo || null;
 
   return (

@@ -9,7 +9,7 @@ export default function LoadingScreen() {
         <div className="loading-glow" />
         {brand?.logo
           ? <img src={brand.logo} alt={brand.name} className="loading-logo" />
-          : <span className="loading-logo loading-logo--generic" role="img" aria-label={brand?.name || "PeluCan"}>🐾</span>}
+          : <span className="loading-logo loading-logo--generic" role="img" aria-label={brand?.name || "Pelucann"}>🐾</span>}
       </div>
     </div>
   );
