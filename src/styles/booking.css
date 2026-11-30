@@ -436,3 +436,12 @@
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+/* Tienda online: conexión con Mercado Pago. */
+.mp-conexion { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border, #ececf3); display: grid; gap: 10px; }
+.mp-conexion__title { margin: 0; font-size: 1rem; font-weight: 600; }
+.mp-conexion__form { display: grid; gap: 10px; }
+.mp-conexion__form input { min-height: 44px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.mp-conexion__form .btn-primary { justify-self: start; }
+.mp-conexion__msg { margin: 0; }
+.mp-conexion .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

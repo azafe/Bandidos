@@ -14,6 +14,7 @@ import {
 } from "../../services/bookingApi";
 import { showApiError } from "../../utils/errorDialog";
 import "../../styles/booking.css";
+import MercadoPagoConexion from "../../components/tienda/MercadoPagoConexion";
 
 // Lunes primero, como se lee una semana de trabajo. weekday: 0 = domingo.
 const WEEK = [
@@ -383,6 +384,7 @@ export default function BookingSettingsPage() {
             </a>
           </div>
         )}
+        {settings.tienda_enabled && savedSlug && <MercadoPagoConexion />}
       </section>
 
       {/* Reglas */}

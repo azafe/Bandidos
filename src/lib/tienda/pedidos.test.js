@@ -21,8 +21,14 @@ test("sugiere el medio de pago del PetShop por el nombre", () => {
   assert.equal(medioDePagoSugerido("efectivo", medios), "1");
   assert.equal(medioDePagoSugerido("transferencia", medios), "2");
   assert.equal(medioDePagoSugerido("tarjeta", medios), "3");
+  assert.equal(medioDePagoSugerido("mercadopago", medios), "2");
   assert.equal(medioDePagoSugerido(null, medios), "");
   assert.equal(medioDePagoSugerido("efectivo", []), "");
+  // Los medios que trae un local nuevo: Transferencia no se confunde con Mercado Pago.
+  const nuevos = ["Efectivo", "Mercado Pago", "Transferencia", "Débito", "Crédito"].map((name, i) => ({ id: String(i), name }));
+  assert.equal(medioDePagoSugerido("transferencia", nuevos), "2");
+  assert.equal(medioDePagoSugerido("mercadopago", nuevos), "1");
+  assert.equal(medioDePagoSugerido("tarjeta", nuevos), "3");
 });
 
 test("avisa qué productos no alcanzan para confirmar", () => {

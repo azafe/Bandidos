@@ -14,3 +14,16 @@ export function cambiarEstadoPedido(id, status, paymentMethodId) {
     body: paymentMethodId ? { status, payment_method_id: paymentMethodId } : { status },
   });
 }
+
+// Conexión con Mercado Pago del local (solo admin). El token nunca vuelve.
+export function getMercadoPago() {
+  return apiRequest("/v2/tienda/mercadopago");
+}
+
+export function conectarMercadoPago(accessToken) {
+  return apiRequest("/v2/tienda/mercadopago", { method: "PUT", body: { access_token: accessToken } });
+}
+
+export function desconectarMercadoPago() {
+  return apiRequest("/v2/tienda/mercadopago", { method: "DELETE" });
+}
