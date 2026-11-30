@@ -35,3 +35,13 @@ export function getTienda(slug) {
 export function createPedido(slug, payload) {
   return publicRequest(`/public/tienda/${encodeURIComponent(slug)}/pedidos`, { method: "POST", body: payload });
 }
+
+// Estado de un pedido para el cliente (al volver de Mercado Pago).
+export function getPedidoPublico(slug, token) {
+  return publicRequest(`/public/tienda/${encodeURIComponent(slug)}/pedidos/${encodeURIComponent(token)}`);
+}
+
+// Volver a intentar el pago con Mercado Pago.
+export function pagarPedido(slug, token) {
+  return publicRequest(`/public/tienda/${encodeURIComponent(slug)}/pedidos/${encodeURIComponent(token)}/pagar`, { method: "POST" });
+}

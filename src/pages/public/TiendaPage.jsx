@@ -8,13 +8,13 @@
 // La categoría elegida va en la URL (?cat=...) para compartir un link directo.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { createPedido, getTienda } from "../../services/publicBookingApi";
+import { createPedido, getPedidoPublico, getTienda, pagarPedido } from "../../services/publicBookingApi";
 import { accentStyle } from "../../lib/booking/accent";
 import { mapsLink, whatsappLink } from "../../lib/booking/format";
 import {
   DELIVERY_OPTIONS,
   MAX_QTY,
-  PAYMENT_OPTIONS,
+  paymentOptionsFor,
   addToCart,
   buildOrderMessage,
   cartSummary,
@@ -167,6 +167,11 @@ export default function TiendaPage() {
   const [loadState, setLoadState] = useState("loading");
   const [business, setBusiness] = useState(null);
   const [bookingEnabled, setBookingEnabled] = useState(false);
+  const [mpEnabled, setMpEnabled] = useState(false);
+  // Vuelta de Mercado Pago: /tienda/:slug?pedido=<token>.
+  const returnToken = params.get("pedido");
+  const [retorno, setRetorno] = useState(null); // { code, pago_estado, status, total, customer_first_name } | { error }
+  const [paying, setPaying] = useState(false);
   const [products, setProducts] = useState([]);
   // El carrito guardado se valida recién cuando llegan los productos.
   const [cart, setCart] = useState([]);
@@ -184,6 +189,7 @@ export default function TiendaPage() {
         if (!active) return;
         setBusiness(data.business);
         setBookingEnabled(Boolean(data.booking_enabled));
+        setMpEnabled(Boolean(data.mp_enabled));
         setProducts(data.products ?? []);
         const disponibles = new Map((data.products ?? []).filter((p) => p.disponible).map((p) => [p.id, p]));
         setCart(sanitizeCart(readJSON(cartKey(slug), []), (id) => disponibles.get(id) ?? null));
@@ -196,6 +202,32 @@ export default function TiendaPage() {
       active = false;
     };
   }, [slug]);
+
+  useEffect(() => {
+    if (!returnToken) return undefined;
+    let active = true;
+    let intentos = 0;
+    let timer = null;
+    const mpDijoAprobado = params.get("status") === "approved" || params.get("collection_status") === "approved";
+    const consultar = () => {
+      getPedidoPublico(slug, returnToken)
+        .then((data) => {
+          if (!active) return;
+          setRetorno(data);
+          // El aviso de Mercado Pago puede tardar unos segundos.
+          if (mpDijoAprobado && data.pago_estado !== "aprobado" && intentos < 4) {
+            intentos += 1;
+            timer = setTimeout(consultar, 2500);
+          }
+        })
+        .catch(() => active && setRetorno({ error: true }));
+    };
+    consultar();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [slug, returnToken, params]);
 
   useEffect(() => {
     if (loadState === "ready") writeJSON(cartKey(slug), cart);
@@ -246,15 +278,36 @@ export default function TiendaPage() {
     setSheet("checkout");
   }
 
-  function finish(code, saved) {
+  function finish(code, saved, payRetryToken = null) {
     const text = buildOrderMessage({ code, summary, form, shopName: business.name });
     const link = whatsappLink(business.whatsapp, text);
     const { name, phone, petName, isPro, business: shopName, address } = form;
     writeJSON(formKey(slug), { name, phone, petName, isPro, business: shopName, address });
-    setSent({ code, link, firstName: name.trim().split(/\s+/)[0], saved });
+    setSent({ code, link, firstName: name.trim().split(/\s+/)[0], saved, payRetryToken });
     setCart([]);
     setSheet(null);
     setSendError(null);
+  }
+
+  async function retryPayment(token) {
+    setPaying(true);
+    try {
+      const res = await pagarPedido(slug, token);
+      if (res.checkout_url) window.location.assign(res.checkout_url);
+    } catch {
+      setRetorno((r) => ({ ...(r ?? {}), retryError: true }));
+      setSent((s) => (s ? { ...s, retryError: true } : s));
+    } finally {
+      setPaying(false);
+    }
+  }
+
+  function leaveReturn() {
+    const next = new URLSearchParams(params);
+    ["pedido", "status", "collection_status", "payment_id", "collection_id", "external_reference",
+      "payment_type", "merchant_order_id", "preference_id", "site_id", "processing_mode", "merchant_account_id"].forEach((k) => next.delete(k));
+    setParams(next, { replace: true });
+    setRetorno(null);
   }
 
   // Si el backend no responde, el pedido igual puede salir por WhatsApp.
@@ -284,12 +337,21 @@ export default function TiendaPage() {
         business_name: form.isPro ? form.business.trim() : null,
         delivery: form.delivery,
         address: needsAddress(form.delivery) ? form.address.trim() : null,
-        payment: form.payment || null,
+        // Una elección vieja de Mercado Pago no vale si el local lo desconectó.
+        payment: form.payment === "mercadopago" && !mpEnabled ? null : form.payment || null,
         notes: form.notes.trim() || null,
         website: form.website || "",
         items: cart.map((l) => ({ product_id: l.id, quantity: l.qty, note: l.note?.trim() || null })),
       });
-      finish(res.code, true);
+      if (res.checkout_url) {
+        // El carrito ya es un pedido: se vacía antes de salir a pagar.
+        const { name, phone, petName, isPro, business: shopName, address } = form;
+        writeJSON(formKey(slug), { name, phone, petName, isPro, business: shopName, address });
+        writeJSON(cartKey(slug), []);
+        window.location.assign(res.checkout_url);
+        return;
+      }
+      finish(res.code, true, res.payment_error ? res.token : null);
     } catch (err) {
       if (err?.status === 409) {
         // Algo se agotó o se despublicó mientras armaba el pedido: se recarga.
@@ -352,6 +414,67 @@ export default function TiendaPage() {
   const canOrder = Boolean(whatsappLink(business.whatsapp));
   const waHello = whatsappLink(business.whatsapp, "¡Hola! Tengo una consulta sobre la tienda.");
 
+  // ── Vuelta de Mercado Pago ──────────────────────────────────────────
+  if (returnToken) {
+    const pago = retorno?.pago_estado;
+    const aprobado = pago === "aprobado";
+    const pendiente = pago === "pendiente" && (params.get("status") === "approved" || params.get("collection_status") === "approved" || params.get("status") === "pending" || params.get("collection_status") === "in_process");
+    const wa = retorno?.code ? whatsappLink(business.whatsapp, `¡Hola! Te escribo por mi pedido ${retorno.code}.`) : null;
+    return (
+      <div className={pageClass} style={themeStyle}>
+        <div className="bk-wrap bk-done">
+          {!retorno ? (
+            <p className="bk-loading-text"><PawIcon size={16} /> Buscando tu pedido…</p>
+          ) : retorno.error ? (
+            <>
+              <h1 className="bk-done__title">No encontramos el pedido</h1>
+              <p className="bk-done__lead">Revisá el link o escribinos por WhatsApp.</p>
+            </>
+          ) : aprobado ? (
+            <>
+              <Celebration accent={themeStyle["--accent"]} />
+              <h1 className="bk-done__title">¡Pago aprobado, {retorno.customer_first_name}!</h1>
+              <p className="bk-done__lead">
+                Tu pedido <strong>{retorno.code}</strong> está pagado ({money(retorno.total)}). La peluquería lo prepara y te
+                avisa por WhatsApp.
+              </p>
+            </>
+          ) : pendiente ? (
+            <>
+              <h1 className="bk-done__title">Estamos confirmando tu pago</h1>
+              <p className="bk-done__lead">
+                Tu pedido <strong>{retorno.code}</strong> quedó registrado. Apenas Mercado Pago confirme el pago, la peluquería
+                lo prepara. No hace falta que vuelvas a pagar.
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="bk-done__title">El pago no se completó</h1>
+              <p className="bk-done__lead">
+                Tu pedido <strong>{retorno.code}</strong> quedó registrado, pero sin pagar. Podés intentar de nuevo o pagar al
+                retirarlo.
+              </p>
+              {retorno.status !== "cancelado" && (
+                <Button size="lg" className="bk-btn--block" disabled={paying} onClick={() => retryPayment(returnToken)}>
+                  {paying ? "Abriendo Mercado Pago…" : "Pagar con Mercado Pago"}
+                </Button>
+              )}
+              {retorno.retryError && <Notice variant="error">No pudimos abrir Mercado Pago. Probá en un rato o escribinos.</Notice>}
+            </>
+          )}
+          {wa && (
+            <Button variant="whatsapp-outline" className="bk-btn--block" href={wa}>
+              <WhatsAppIcon /> Escribir por WhatsApp
+            </Button>
+          )}
+          <button type="button" className="bk-link bk-again tn-again" onClick={leaveReturn}>
+            Seguir comprando
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // ── Pedido enviado ──────────────────────────────────────────────────
   if (sent) {
     return (
@@ -370,12 +493,21 @@ export default function TiendaPage() {
               te respondemos para confirmar stock, precio final y entrega.
             </p>
           )}
+          {sent.payRetryToken && (
+            <>
+              <Notice variant="warn">No pudimos abrir Mercado Pago. El pedido quedó registrado: podés reintentar el pago o pagar al retirar.</Notice>
+              <Button size="lg" className="bk-btn--block" disabled={paying} onClick={() => retryPayment(sent.payRetryToken)}>
+                {paying ? "Abriendo Mercado Pago…" : "Pagar con Mercado Pago"}
+              </Button>
+              {sent.retryError && <Notice variant="error">Sigue sin responder. Probá en un rato.</Notice>}
+            </>
+          )}
           {sent.link && (
             <Button variant="whatsapp" size="lg" className="bk-btn--block" href={sent.link}>
               <WhatsAppIcon /> {sent.saved ? "Avisar por WhatsApp" : "Abrir WhatsApp de nuevo"}
             </Button>
           )}
-          <button type="button" className="bk-again tn-again" onClick={() => setSent(null)}>
+          <button type="button" className="bk-link bk-again tn-again" onClick={() => setSent(null)}>
             Seguir comprando
           </button>
         </div>
@@ -585,7 +717,7 @@ export default function TiendaPage() {
 
           <fieldset className="tn-fieldset">
             <legend className="bk-field__label">¿Cómo preferís pagar? <span className="bk-field__opt">(opcional)</span></legend>
-            <ChoiceList name="payment" options={PAYMENT_OPTIONS} value={form.payment} onChange={(v) => setField("payment", v)} />
+            <ChoiceList name="payment" options={paymentOptionsFor(mpEnabled)} value={form.payment} onChange={(v) => setField("payment", v)} />
           </fieldset>
 
           <Field label="Algo más" optional htmlFor="tn-notes">
@@ -612,7 +744,7 @@ export default function TiendaPage() {
           onChange={(e) => setField("website", e.target.value)}
         />
         <Button size="lg" className="bk-btn--block" disabled={sending} onClick={sendOrder}>
-          {sending ? "Enviando…" : "Enviar pedido"}
+          {sending ? "Enviando…" : form.payment === "mercadopago" && mpEnabled ? "Ir a pagar con Mercado Pago" : "Enviar pedido"}
         </Button>
         <Button variant="ghost" className="bk-btn--block" onClick={() => setSheet("cart")}>
           Volver al pedido

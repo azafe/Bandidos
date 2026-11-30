@@ -45,3 +45,6 @@
 .tp-notice { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 12px 14px; border-radius: 12px; font-size: 0.9rem; }
 .tp-notice--ok { background: #e7f6ee; color: #15803d; }
 .tp-notice--warn { background: #fdf1e3; color: #92400e; }
+
+.tp-badge--bad { background: #fdecec; color: #991b1b; }
+.tp-pago { margin-left: 8px; }

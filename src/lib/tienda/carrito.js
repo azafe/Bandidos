@@ -11,11 +11,15 @@ export const DELIVERY_OPTIONS = [
   { key: "envio", label: "Envío a domicilio", help: "Te pasamos el costo del envío antes de confirmar." },
 ];
 
+// "online": solo si el local conectó su cuenta de Mercado Pago (etapa 3).
 export const PAYMENT_OPTIONS = [
-  { key: "transferencia", label: "Transferencia o Mercado Pago" },
+  { key: "mercadopago", label: "Mercado Pago: pagás ahora", help: "Tarjeta, dinero en cuenta o transferencia, en Mercado Pago.", online: true },
+  { key: "transferencia", label: "Transferencia" },
   { key: "efectivo", label: "Efectivo" },
   { key: "tarjeta", label: "Tarjeta (en el local)" },
 ];
+
+export const paymentOptionsFor = (mpEnabled) => PAYMENT_OPTIONS.filter((o) => !o.online || mpEnabled);
 
 // Las entregas que necesitan dirección.
 export const needsAddress = (delivery) => delivery === "bandimovil" || delivery === "envio";

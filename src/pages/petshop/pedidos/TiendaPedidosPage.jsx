@@ -14,6 +14,7 @@ import {
   ENTREGAS,
   ESTADOS,
   PAGOS,
+  PAGO_ESTADOS,
   VISTAS,
   accionesPara,
   faltantes,
@@ -44,9 +45,14 @@ function PedidoCard({ pedido, medios, negocio, onChanged }) {
       return;
     }
     if (accion === "cancelado") {
-      const msg = pedido.petshop_sale_id
-        ? `¿Cancelar el pedido ${pedido.code}? Se borra la venta y el stock vuelve.`
-        : `¿Cancelar el pedido ${pedido.code}?`;
+      const msg = [
+        pedido.petshop_sale_id
+          ? `¿Cancelar el pedido ${pedido.code}? Se borra la venta y el stock vuelve.`
+          : `¿Cancelar el pedido ${pedido.code}?`,
+        pedido.pago_estado === "aprobado"
+          ? "Ojo: ya está pagado con Mercado Pago. La devolución del dinero se hace desde tu cuenta de Mercado Pago."
+          : "",
+      ].filter(Boolean).join("\n\n");
       if (!window.confirm(msg)) return;
     }
     setBusy(accion);
@@ -118,7 +124,17 @@ function PedidoCard({ pedido, medios, negocio, onChanged }) {
 
       <dl className="tp-meta">
         <div><dt>Entrega</dt><dd>{ENTREGAS[pedido.delivery] ?? pedido.delivery}{pedido.address ? ` · ${pedido.address}` : ""}</dd></div>
-        <div><dt>Pago</dt><dd>{PAGOS[pedido.payment] ?? "A coordinar"}</dd></div>
+        <div>
+          <dt>Pago</dt>
+          <dd>
+            {PAGOS[pedido.payment] ?? "A coordinar"}
+            {pedido.pago_estado && PAGO_ESTADOS[pedido.pago_estado] && (
+              <span className={`tp-badge tp-badge--${PAGO_ESTADOS[pedido.pago_estado].tone} tp-pago`}>
+                {PAGO_ESTADOS[pedido.pago_estado].label}
+              </span>
+            )}
+          </dd>
+        </div>
         <div><dt>Celular</dt><dd>{pedido.phone}</dd></div>
         {pedido.notes && <div><dt>Notas</dt><dd>{pedido.notes}</dd></div>}
       </dl>

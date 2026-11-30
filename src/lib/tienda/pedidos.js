@@ -19,9 +19,19 @@ export const ENTREGAS = {
 };
 
 export const PAGOS = {
-  transferencia: "Transferencia o Mercado Pago",
+  mercadopago: "Mercado Pago (online)",
+  transferencia: "Transferencia",
   efectivo: "Efectivo",
   tarjeta: "Tarjeta",
+};
+
+// Estado del pago online (Mercado Pago).
+export const PAGO_ESTADOS = {
+  aprobado: { label: "Pagado con Mercado Pago", tone: "ok" },
+  pendiente: { label: "Pago pendiente", tone: "warn" },
+  rechazado: { label: "Pago rechazado", tone: "bad" },
+  devuelto: { label: "Pago devuelto", tone: "muted" },
+  error: { label: "No se pudo abrir el pago", tone: "bad" },
 };
 
 // Pestañas del panel.
@@ -59,12 +69,14 @@ const sinAcentos = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "
 export function medioDePagoSugerido(pago, medios) {
   if (!Array.isArray(medios) || medios.length === 0) return "";
   const claves = {
+    mercadopago: ["mercado", "mp"],
     efectivo: ["efectivo"],
     transferencia: ["transfer", "mercado", "mp"],
     tarjeta: ["tarjeta", "debito", "credito", "posnet"],
   }[pago];
-  if (claves) {
-    const m = medios.find((x) => claves.some((c) => sinAcentos(x.name).includes(c)));
+  // Las claves van en orden de preferencia: "transfer" gana sobre "mercado".
+  for (const c of claves ?? []) {
+    const m = medios.find((x) => sinAcentos(x.name).includes(c));
     if (m) return m.id;
   }
   return "";

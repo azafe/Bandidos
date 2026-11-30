@@ -53,9 +53,32 @@ Backend: migración `039_tienda_pedidos.sql` (aplicar **antes** de desplegar),
 `POST /v2/tienda/pedidos/:id/estado`. Lógica en `src/tiendaPedidos.js`, tests
 en `tests/tienda-pedidos.test.js`.
 
+## Etapa 3: pago con Mercado Pago
+
+Cada local cobra en **su propia cuenta** de Mercado Pago.
+
+- **Conectar:** Reservas online → tienda prendida → «Cobrar con Mercado Pago»:
+  el admin pega el Access Token de producción (`APP_USR-…`). El backend lo
+  valida con Mercado Pago y lo guarda **cifrado**; en pantalla solo se ve la
+  cuenta y los últimos 4 caracteres. Se puede desconectar.
+- **Tienda:** con la cuenta conectada aparece «Mercado Pago: pagás ahora». El
+  pedido se guarda y el cliente va al Checkout de Mercado Pago. Al volver
+  (`/tienda/:slug?pedido=<token>`) ve si el pago se aprobó, está en proceso o
+  no se completó (con botón para reintentar). Si Mercado Pago no responde al
+  armar el pago, el pedido queda igual y se puede reintentar.
+- **Panel:** cada pedido muestra el estado del pago («Pagado con Mercado
+  Pago», «Pago pendiente», «Pago rechazado»…) y sugiere el medio de pago
+  «Mercado Pago» al confirmar. Confirmar sigue siendo manual. Cancelar un
+  pedido pagado avisa que la devolución se hace desde Mercado Pago.
+- **Seguridad:** el aviso de Mercado Pago no se cree: el backend consulta el
+  pago con el token del local y controla pedido, monto y moneda.
+
+Backend: migración `040_tienda_mercadopago.sql` y la variable **`MP_TOKEN_KEY`**
+en el servidor (32 bytes: `openssl rand -base64 32`). La vuelta del pago usa
+`PUBLIC_APP_URL` (o el origen de `PASSWORD_RESET_URL_BASE`).
+
 ## Próximas etapas
 
-3. Pago con Mercado Pago.
 4. Zonas de envío y pedidos como paradas del Bandimóvil.
 5. Precios para peluquerías.
 
