@@ -106,10 +106,11 @@ export default function BandimovilesHoyPage() {
       if (sugerido && sinMovil.length) await asignarTramos(sinMovil, { vehiculo_id: sugerido });
     }, `${ids.length} ${ids.length === 1 ? "tramo asignado" : "tramos asignados"} a ${nombre}.`);
   }
-  async function copiar() {
-    const ok = await copyToClipboard(textoTrasladosDia(fecha, tramosParaGrupo(data.viajes, fecha)));
+  async function copiar(soloPendientes = false) {
+    const ok = await copyToClipboard(textoTrasladosDia(fecha, tramosParaGrupo(data.viajes, fecha), { soloPendientes }));
     avisar(ok ? "Lista copiada. Pegala en el grupo de WhatsApp." : "No se pudo copiar. Probá de nuevo.", ok ? "ok" : "error");
   }
+  const hayHechos = data.viajes.some((v) => { const t = tramosDelDia(v, fecha); return t.length > 0 && t.every((x) => x.estado === "entregado"); });
   const cambiarFecha = (iso) => { if (iso) { setFiltro("todos"); setFecha(iso); } };
 
   return <div className="bh">
@@ -124,7 +125,8 @@ export default function BandimovilesHoyPage() {
         </div>
         <div className="bh-head__actions">
           <Link className="bh-btn bh-btn--primary" to={NUEVO_TRASLADO}>+ Agendar traslado</Link>
-          {data.viajes.length > 0 && <button type="button" className="bh-btn" onClick={copiar}>📋 Copiar para el grupo</button>}
+          {data.viajes.length > 0 && <button type="button" className="bh-btn" onClick={() => copiar()}>📋 Copiar para el grupo</button>}
+          {hayHechos && <button type="button" className="bh-btn" onClick={() => copiar(true)}>📋 Copiar lo que queda</button>}
         </div>
       </div>
       {!loading && !error && <div className="bh-stats" aria-label="Resumen del día">

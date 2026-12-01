@@ -25,36 +25,127 @@ export function etiquetaDiaGrupo(iso, hoyISO) {
 const limpio = (v) => String(v ?? "").trim();
 const capitalizar = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
-function lineaTramo(t) {
-  const busqueda = t.tipo === "busqueda";
-  const hora = t.hora_programada ? t.hora_programada.slice(0, 5) : "Sin horario";
-  const dueno = [limpio(t.owner_name) || "Sin registrar", limpio(t.owner_phone)].filter(Boolean).join(" · ");
+// «09:30:00» → «09:30»; lo que no es una hora queda vacío.
+const hhmmGrupo = (v) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(v ?? ""));
+  return m ? `${m[1].padStart(2, "0")}:${m[2]}` : "";
+};
+
+// «09hs», «12:30hs»: como lo escribe recepción en el grupo.
+export function horaGrupo(v) {
+  const h = hhmmGrupo(v);
+  if (!h) return "";
+  const [hh, mm] = h.split(":");
+  return `${hh}${mm === "00" ? "" : `:${mm}`}hs`;
+}
+
+function plataGrupo(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? `$${n.toLocaleString("es-AR", { maximumFractionDigits: 2 })}` : "";
+}
+
+// Los tramos de un mismo traslado (buscar y llevar) van en un solo bloque.
+function claveViaje(t) {
+  if (t.solicitud_id != null) return `s${t.solicitud_id}`;
+  if (t.turno_id != null) return `t${t.turno_id}`;
+  if (!limpio(t.pet_name)) return `i${t.id ?? Math.random()}`;
+  return `p${limpio(t.pet_name).toLowerCase()}|${limpio(t.owner_phone)}`;
+}
+
+export function viajesParaGrupo(tramos) {
+  const viajes = new Map();
+  for (const t of tramos || []) {
+    const key = claveViaje(t);
+    if (!viajes.has(key)) viajes.set(key, { ...t, tramos: [] });
+    viajes.get(key).tramos.push(t);
+  }
+  return [...viajes.values()].map((v) => {
+    const busqueda = v.tramos.find((t) => t.tipo === "busqueda");
+    const entrega = v.tramos.find((t) => t.tipo === "entrega");
+    // La hora del turno manda (si ese día se lo busca); si no, la de buscar o la de llevar.
+    const hora = (busqueda && hhmmGrupo(v.turno_hora)) ||hhmmGrupo(busqueda?.hora_programada) || hhmmGrupo(entrega?.hora_programada);
+    return {
+      ...v,
+      busqueda,
+      entrega,
+      principal: busqueda || entrega || v.tramos[0],
+      hora,
+      terminado: v.tramos.every((t) => t.estado === "entregado"),
+    };
+  });
+}
+
+function lineaTipo(v) {
+  const otraHora = (t) => {
+    const h = hhmmGrupo(t?.hora_programada);
+    return h && h !== v.hora ? ` ${horaGrupo(h)}` : "";
+  };
+  if (v.busqueda && v.entrega) return `buscar${otraHora(v.busqueda)} y llevar a casa${otraHora(v.entrega)}`;
+  if (v.busqueda) return `solo buscar${otraHora(v.busqueda)}`;
+  return `devolver a su casa${otraHora(v.entrega)}`;
+}
+
+function marcaEstado(v) {
+  if (v.terminado) return " ✅";
+  if (v.busqueda?.estado === "entregado") return " · ✅ ya en el local";
+  if (v.tramos.some((t) => t.estado === "retirado")) return " · 🚗 a bordo";
+  return "";
+}
+
+function textoPrecio(v) {
+  if (v.bonificado) return "sin cargo";
+  const medio = limpio(typeof v.cobro?.medio === "string" ? v.cobro.medio : v.cobro?.medio?.name).toLowerCase();
+  const cobrado = v.cobro ? ` (cobrado${medio ? ` ${medio}` : ""})` : "";
+  if (v.precio_total == null || v.precio_total === "") {
+    return v.cobro?.monto != null ? `${plataGrupo(v.cobro.monto)}${cobrado}` : "⚠️ falta precio";
+  }
+  return `${plataGrupo(v.precio_total)}${cobrado}`;
+}
+
+function bloqueViaje(v) {
+  const direccion = limpio(v.principal.direccion) || limpio(v.entrega?.direccion);
+  const otraDireccion = v.busqueda && v.entrega && limpio(v.entrega.direccion) && limpio(v.entrega.direccion) !== limpio(v.busqueda.direccion)
+    ? limpio(v.entrega.direccion) : "";
+  const dueno = [limpio(v.owner_name) || "Sin registrar", limpio(v.owner_phone)].filter(Boolean).join(" · ");
   const lineas = [
-    `*${hora}* · ${busqueda ? "Buscar 🏠➡️✂️" : "Llevar a casa ✂️➡️🏠"}${t.estado === "entregado" ? " ✅" : ""}`,
-    `Dirección: ${limpio(t.direccion) || "⚠️ falta cargar"}`,
-    `Dueño: ${dueno}`,
-    `Bandido: ${limpio(t.pet_name) || "Sin nombre"}`,
+    `*Turno: ${v.hora ? horaGrupo(v.hora) : "sin horario"}* · ${lineaTipo(v)}${marcaEstado(v)}`,
+    `Dirección: ${direccion || "⚠️ falta cargar"} · ${textoPrecio(v)}`,
   ];
-  if (limpio(t.notas)) lineas.push(`Nota: ${limpio(t.notas)}`);
+  if (otraDireccion) lineas.push(`Devolver en: ${otraDireccion}`);
+  lineas.push(`Dueño: ${dueno}`, `Bandido: ${(limpio(v.pet_name) || "Sin nombre").toUpperCase()}`);
+  if (v.busqueda && v.entrega && (v.busqueda.chofer_id || null) !== (v.entrega.chofer_id || null)) {
+    lineas.push(`Busca: ${limpio(v.busqueda.chofer_nombre) || "sin chofer"} · Lleva: ${limpio(v.entrega.chofer_nombre) || "sin chofer"}`);
+  }
+  const notas = [...new Set([limpio(v.viaje_notas), ...v.tramos.map((t) => limpio(t.notas))].filter(Boolean))];
+  if (notas.length) lineas.push(`Nota: ${notas.join(" · ")}`);
   return lineas.join("\n");
 }
 
-// Lista de traslados del día, agrupada por chofer y móvil en el orden de la
-// ruta. Los cancelados no se incluyen.
-export function textoTrasladosDia(fechaISO, tramos) {
-  const titulo = `*TRASLADOS ${capitalizar(etiquetaDiaGrupo(fechaISO)).toUpperCase()}*`;
+// Lista de traslados del día para el grupo, con el formato que usa recepción:
+// un bloque por mascota (buscar y llevar juntos), agrupado por chofer y
+// ordenado por hora. Los cancelados no se incluyen. Con `soloPendientes`
+// quedan afuera los viajes ya terminados («TRASLADOS QUE QUEDAN»).
+export function textoTrasladosDia(fechaISO, tramos, { soloPendientes = false } = {}) {
+  const dia = capitalizar(etiquetaDiaGrupo(fechaISO)).toUpperCase();
+  const titulo = `*TRASLADOS ${soloPendientes ? "QUE QUEDAN " : ""}${dia}*`;
   const operativos = (tramos || []).filter((t) => t.estado !== "cancelado");
-  if (!operativos.length) return `${titulo}\n\nNo hay traslados agendados.`;
-  const grupos = new Map();
-  for (const t of operativos) {
-    const key = `${t.chofer_id || "-"}/${t.vehiculo_id || "-"}`;
-    if (!grupos.has(key)) grupos.set(key, { chofer: limpio(t.chofer_nombre) || "Sin chofer asignado", movil: limpio(t.vehiculo_nombre), items: [] });
-    grupos.get(key).items.push(t);
+  const viajes = viajesParaGrupo(operativos).filter((v) => !soloPendientes || !v.terminado);
+  if (!viajes.length) {
+    return `${titulo}\n\n${soloPendientes && operativos.length ? "Ya se hicieron todos los traslados del día. 🙌" : "No hay traslados agendados."}`;
   }
-  const bloques = [...grupos.values()].map((g) => {
-    const encabezado = `🚗 *${g.chofer}*${g.movil ? ` · ${g.movil}` : ""}`;
-    return [encabezado, ...g.items.map(lineaTramo)].join("\n\n");
-  });
+  const grupos = new Map();
+  for (const v of viajes) {
+    const p = v.principal;
+    const key = `${p.chofer_id || "-"}/${p.vehiculo_id || "-"}`;
+    if (!grupos.has(key)) grupos.set(key, { sinChofer: !p.chofer_id, chofer: limpio(p.chofer_nombre) || "Sin chofer asignado", movil: limpio(p.vehiculo_nombre), items: [] });
+    grupos.get(key).items.push(v);
+  }
+  const bloques = [...grupos.values()]
+    .sort((a, b) => a.sinChofer - b.sinChofer || a.chofer.localeCompare(b.chofer))
+    .map((g) => {
+      const items = [...g.items].sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99"));
+      return [`🚗 *${g.chofer}*${g.movil ? ` · ${g.movil}` : ""}`, ...items.map(bloqueViaje)].join("\n\n");
+    });
   return [titulo, ...bloques].join("\n\n");
 }
 

@@ -88,7 +88,19 @@ export function tramosSinChofer(viajes, fecha) {
 
 // Para el texto del grupo de WhatsApp: tramos con los datos de la mascota.
 export function tramosParaGrupo(viajes, fecha) {
-  return viajes.flatMap((v) => tramosDelDia(v, fecha).map((t) => ({ ...t, pet_name: v.pet_name, owner_name: v.owner_name, owner_phone: v.owner_phone })))
+  return viajes.flatMap((v) => tramosDelDia(v, fecha).map((t) => ({
+    ...t,
+    solicitud_id: v.id,
+    turno_id: v.turno_id,
+    turno_hora: v.turno_hora,
+    pet_name: v.pet_name,
+    owner_name: v.owner_name,
+    owner_phone: v.owner_phone,
+    precio_total: v.precio_total,
+    bonificado: v.bonificado,
+    cobro: v.cobro,
+    viaje_notas: v.notas,
+  })))
     .sort((a, b) => String(a.chofer_nombre || "~").localeCompare(String(b.chofer_nombre || "~"))
       || (a.orden_ruta ?? 999) - (b.orden_ruta ?? 999)
       || hhmm(a.hora_programada || "99").localeCompare(hhmm(b.hora_programada || "99")));
