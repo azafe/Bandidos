@@ -385,7 +385,7 @@ export default function PlanillaPage() {
         </aside>
       </div>
 
-      <CierreDia fecha={fecha} turnos={turnos} servicios={servicios} medios={medios} empleados={empleados}
+      <CierreDia fecha={fecha} turnos={turnos} servicios={servicios} medios={medios} empleados={empleados} trasladosOn={trasladosOn}
         onCopiar={async (texto) => avisar((await copyToClipboard(texto)) ? "Cierre copiado. Pegalo en el grupo." : "No se pudo copiar. Probá de nuevo.")} />
 
       {modalActual?.tipo === "nuevo" && (

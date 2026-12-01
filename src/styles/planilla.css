@@ -193,6 +193,21 @@
 .pl-table th:first-child, .pl-table td:first-child { text-align: left; }
 .pl-table th { font-size: .78rem; color: var(--pl-muted); font-weight: 700; }
 .pl-table tr.total td { font-weight: 700; border-bottom: 0; }
+/* Cierre: pago a cada peluquera con lo pendiente de días anteriores. */
+.pl-liq-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.pl-liq { background: var(--pl-paper); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.pl-liq-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.pl-liq-head span { font-size: .85rem; color: var(--pl-muted); }
+.pl-liq-head b { color: var(--pl-ink); font-variant-numeric: tabular-nums; }
+.pl-liq-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
+.pl-liq-datos dt { font-size: .75rem; color: var(--pl-muted); }
+.pl-liq-datos dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pl-liq-datos dd.debe { color: var(--pl-warn); }
+.pl-liq-campos { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.pl-liq-campos label { display: grid; gap: 2px; font-size: .75rem; color: var(--pl-muted); flex: 1 1 110px; }
+.pl-liq-campos input { font: inherit; font-size: 1rem; padding: 9px 10px; border: 1px solid var(--pl-line); border-radius: 10px; background: var(--pl-surface); color: var(--pl-ink); min-width: 0; }
+.pl-liq-campos .pl-btn { flex: 0 0 auto; }
+.pl-traslados-linea { margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
 .pl-equipo { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .pl-equipo .pl-check { border: 1px solid var(--pl-line); border-radius: 10px; padding: 10px 12px; background: var(--pl-paper); }
 button.pl-link { cursor: pointer; }
