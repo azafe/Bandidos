@@ -5,6 +5,7 @@ import { getTrasladoError } from "../../../lib/traslados";
 import { paymentError } from "../../../lib/servicePayments";
 import { ESTADOS, formatoPlata, hora, montoDe, peluquerasDeTurno, resumenCobro } from "../../../lib/planilla";
 import { normalizarId, pedidoTerminar, precioServicio } from "../../../lib/cierreDia";
+import LinkPagoTurno from "./LinkPagoTurno";
 
 // Tocar un turno: cuántas peluqueras, quiénes, estado y, si terminó, el cobro.
 export default function CierreModal({ turno, peluqueras, empleados = [], colores, presentes, servicios, opciones = servicios, medios, onClose, onSaved, onEditar }) {
@@ -150,6 +151,10 @@ export default function CierreModal({ turno, peluqueras, empleados = [], colores
         <div className="pl-group"><span className="pl-label">3 · Estado</span>
           <Opciones opciones={ESTADOS} valor={estado} onChange={elegirEstado} etiqueta="Estado" />
         </div>
+        {estado !== "cancelled" && estado !== "no_show" && (
+          <LinkPagoTurno turno={turno} saldo={resumenCobro({ precio, sena, pagos: [] }).saldo} medios={medios}
+            onUsarComoPago={(medioId, monto) => { setEstado("finished"); setPagos([{ payment_method_id: medioId, amount: String(monto) }]); setError(""); }} />
+        )}
         {terminado && (
           <section className="pl-cobro" aria-label="Cobro">
             <div className="pl-group"><span className="pl-label">4 · ¿Cuánto pagó?</span>

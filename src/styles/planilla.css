@@ -207,6 +207,16 @@
 .pl-liq-campos label { display: grid; gap: 2px; font-size: .75rem; color: var(--pl-muted); flex: 1 1 110px; }
 .pl-liq-campos input { font: inherit; font-size: 1rem; padding: 9px 10px; border: 1px solid var(--pl-line); border-radius: 10px; background: var(--pl-surface); color: var(--pl-ink); min-width: 0; }
 .pl-liq-campos .pl-btn { flex: 0 0 auto; }
+/* Link de pago con Mercado Pago dentro del turno. */
+.pl-linkpago { border: 1px solid var(--pl-line); border-radius: 14px; padding: 12px 14px; }
+.pl-linkpago > summary { cursor: pointer; list-style: none; }
+.pl-linkpago > summary::-webkit-details-marker { display: none; }
+.pl-linkpago > summary::after { content: " ＋"; font-weight: 400; }
+.pl-linkpago[open] > summary::after { content: " －"; }
+.pl-linkpago-crear { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.pl-linkpago-crear label { display: grid; gap: 4px; font-size: .85rem; color: var(--pl-muted); font-weight: 700; flex: 1 1 160px; }
+.pl-linkpago-item { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--pl-line); }
+.pl-linkpago-item .pl-opts a { text-decoration: none; }
 .pl-traslados-linea { margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
 .pl-equipo { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .pl-equipo .pl-check { border: 1px solid var(--pl-line); border-radius: 10px; padding: 10px 12px; background: var(--pl-paper); }
